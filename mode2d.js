@@ -2,7 +2,7 @@
    - 玩家座標：game.js 嘅 player.position（x,z），移動由 3D loop 用同一套 walls.move / routeTo 碰撞處理
    - 尋路：routeTo(walls, ...) 同 3D 一樣，所以 2D 一樣唔會穿牆
    - NPC / 怪物：直接用 npcs.meshes 入面嘅 actor，點擊呼叫同 3D 一樣嘅 visit(actor)
-   - 戰鬥、任務、商城、背包、HUD 全部共用 */
+   - 戰鬥、任務、商城、揹包、HUD 全部共用 */
 (function () {
   'use strict';
   var doc = document;

@@ -60,3 +60,12 @@
 }
 .mh-skill-card.locked{opacity:.78;border-style:dashed}
 .mh-skill-card.locked .mh-sk-name{color:#b9a98a}
+
+/* 流派武器圖示／名稱 */
+.mh-school-weapons{margin:0 0 10px}
+.mh-sw-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mh-sw-item{display:flex;gap:8px;align-items:flex-start;border:1px solid #ffffff1f;border-radius:8px;padding:6px 8px;background:#13231f}
+.mh-sw-item img{width:44px;height:44px;flex:none;background:#091b16;border:1px solid #997e50;border-radius:6px;object-fit:contain}
+.mh-sw-item b{color:#ffe3a3;font-size:13px}
+.mh-sw-desc{color:#cfc8b2;font-size:11px;margin-top:2px;line-height:1.45;white-space:pre-wrap}
+@media(max-width:600px){.mh-sw-list{grid-template-columns:1fr}}

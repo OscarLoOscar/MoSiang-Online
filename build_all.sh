@@ -10,7 +10,7 @@ RESEARCH="../moxiang-format-research"
 MOD3D="../moxiang-3d"
 
 echo "== MoSiang-Online build_all =="
-[ -d "$CLIENT/image/pak" ] || { echo "✗ 搵唔到客戶端：$CLIENT/image/pak"; exit 1; }
+[ -d "$CLIENT/image/pak" ] || { echo "✗ 搵唔到客户端：$CLIENT/image/pak"; exit 1; }
 [ -d "$RESEARCH" ] || { echo "✗ 搵唔到 $RESEARCH（本 chat 解碼輸出：decoded-bin / *-index.json / bin-json）"; exit 1; }
 [ -d "$MOD3D" ] || { echo "✗ 搵唔到 $MOD3D（moxiang-3d：rig.py / source-samples）"; exit 1; }
 "$PY" - <<'PYCHECK'
@@ -27,28 +27,31 @@ PYCHECK
 
 step() { echo; echo "[$1] $2"; }
 
-step 1/8 "build.py → world.js（蘭州 map 17 3D：HFL 高度／STM 網格／137 物件／TTB 碰撞）"
+step 1/9 "build.py → world.js（蘭州 map 17 3D：HFL 高度／STM 網格／137 物件／TTB 碰撞）"
 "$PY" build.py
 
-step 2/8 "npc.py → npc-data.js（11 個蘭州 NPC 模型／動畫／對白）"
+step 2/9 "npc.py → npc-data.js（11 個蘭州 NPC 模型／動畫／對白）"
 "$PY" npc.py
 
-step 3/8 "items.py → items-data.js（4 間店 24 件貨、icon、裝備蒙皮）"
+step 3/9 "items.py → items-data.js（4 間店 24 件貨、icon、裝備蒙皮）"
 "$PY" items.py
 
-step 4/8 "monsters.py → monster-data.js（5 種怪物模型／動作）"
+step 4/9 "monsters.py → monster-data.js（5 種怪物模型／動作）"
 "$PY" monsters.py
 
-step 5/8 "motions.py → skill-clips.js（劍 M_gum_01–04、拳 M_kwon_01–04 招式動作 clips）"
+step 5/9 "motions.py → skill-clips.js（劍 M_gum_01–04、拳 M_kwon_01–04 招式動作 clips）"
 "$PY" motions.py
 
-step 6/8 "skillsfx.py → skill-fx.js + audio/（60 招 .beff 音效／特效對應、22 個原版 wav）"
+step 6/9 "skillsfx.py → skill-fx.js + audio/（60 招 .beff 音效／特效對應、22 個原版 wav）"
 "$PY" skillsfx.py
 
-step 7/8 "npcdialog.py → npc-dialogue.js（11 NPC 324 頁原版分支對話）"
+step 7/9 "npcdialog.py → npc-dialogue.js（11 NPC 324 頁原版分支對話）"
 "$PY" npcdialog.py
 
-step 8/8 "textures-png symlink → ../moxiang-format-research/textures-png（7,378 張貼圖）"
+step 8/9 "weaponinfo.py → school-weapons.js（6 流派武器圖示／名稱／武器特效資產檢查）"
+"$PY" weaponinfo.py
+
+step 9/9 "textures-png symlink → ../moxiang-format-research/textures-png（7,378 張貼圖）"
 ln -sfn ../moxiang-format-research/textures-png textures-png
 
 for f in assets vendor mini.png; do

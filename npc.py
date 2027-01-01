@@ -22,7 +22,7 @@ actors=[]
 for row in lines('resource/staticnpc.txt'):
  if not row.startswith('17\t'):continue
  _,kind,name,id,x,z,yaw=row.split()
- if name=='0' or name=='旗帜':continue
+ if name=='0' or name=='旗幟':continue
  info=types[int(kind)]
  actors.append(dict(name=name,id=int(id),kind=int(kind),x=int(x)*.012,z=int(z)*.012,yaw=int(yaw),scale=float(info[4]),ref=refs[int(info[2])].lower()))
 messages=dict(re.findall(r'#Msg\s+(\d+)\s*\{([^}]*)\}', '\n'.join(lines('image/npc_msg.txt'))))

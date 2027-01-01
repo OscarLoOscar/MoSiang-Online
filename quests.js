@@ -3,7 +3,7 @@
    - 事件：greet() 對話、exchange()／skills.js 擊殺、使用道具
    - 動作：@TALKTONPC / @HUNT / @HUNTALL / @COUNT / @USEITEM；*STARTSUB / *TAKEQUESTITEM /
      *GIVEQUESTITEM / *ADDCOUNT / *TAKEMONEY / *TAKEEXP / *TAKESEXP / *ENDQUEST
-   - 例：任務 #1「收集兰州城外石珠」：接取 → 搵老鐵匠(71) → 打怪儲 10 粒石珠(121) → 返去交任拎 7000 兩＋60 經驗
+   - 例：任務 #1「收集蘭州城外石珠」：接取 → 搵老鐵匠(71) → 打怪儲 10 粒石珠(121) → 返去交任拎 7000 兩＋60 經驗
    狀態存 localStorage['mh.questState.v1']；獎勵經 wallet.commit 寫入。 */
 (function () {
   'use strict';

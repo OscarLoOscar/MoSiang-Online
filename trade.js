@@ -34,7 +34,7 @@ function inventory(catalog,storage){
    if(item.merchant!==merchant)return '此店沒有出售這件物品';
    if(next.silver<item.buy)return '銀兩不足';
    next.silver-=item.buy;bag[id]=n+1;
-  }else if(!n)return '背包沒有這件物品';
+  }else if(!n)return '揹包沒有這件物品';
   else if(op==='sell'){
    if(![71,72,73,74].includes(merchant))return '請先找商人';
    if(worn&&n===1)return '請先卸下裝備';

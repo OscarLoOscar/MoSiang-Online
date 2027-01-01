@@ -82,7 +82,7 @@
     var isMerchant = typeof catalog !== 'undefined' && Object.keys(catalog).some(function (id) { return catalog[id].merchant === actor.id; });
     if (isMerchant) extras.push(['【交易】買賣物品', function () { talk.hidden = true; if (typeof openShop === 'function') openShop(actor); }]);
     if (actor.id === 270 && window.MSkills) extras.push(['【演武場】修練武功／武功展示', function () { closeTalk(); MSkills.openShowcase(MSkills.activeSchool()); }]);
-    if (actor.id === 75 && window.MSkills) extras.push(['【武功秘笈】睇全部武功一覽', function () { closeTalk(); MSkills.openShowcase('sword'); }]);
+    if (actor.id === 75 && window.MSkills) extras.push(['【武功祕笈】睇全部武功一覽', function () { closeTalk(); MSkills.openShowcase('sword'); }]);
     if (actor.id === 79) extras.push(['【錢莊】存放物品', function () { toast('錢莊／倉庫離線 demo 未開放（原本係存取物品功能）'); }]);
     if (actor.id === 235) extras.push(['【寵物】寵物系統', function () { toast('寵物系統離線 demo 未開放'); }]);
     if (window.MQuests && window.MHud && MHud.openQuestLog) extras.push(['【任務日誌】睇任務／接取', function () { talk.hidden = true; MHud.openQuestLog(); }]);
@@ -103,7 +103,7 @@
         opts.appendChild(info);
       } else if (window.MQuests && actor.id === 77 && MQuests.state.completed[1]) {
         var done = doc.createElement('div'); done.className = 'mh-npc-questinfo';
-        done.textContent = '任務 #1「收集兰州城外石珠」已完成'; opts.appendChild(done);
+        done.textContent = '任務 #1「收集蘭州城外石珠」已完成'; opts.appendChild(done);
       }
     }
   }

@@ -40,13 +40,13 @@ function refresh(){
  panel.querySelector('#stats').textContent=pools+'　攻擊 '+stats.min+'–'+stats.max+'　防禦 '+stats.defense+
   '　體力 '+stats.stamina+'　力量 '+stats.strength+'　敏捷 '+stats.agility+'　體質 '+stats.vitality;
  const amount=wallet.state.silver.toLocaleString('en-US')+' 兩';
- bagButton.textContent='背包 · '+amount;
+ bagButton.textContent='揹包 · '+amount;
  panel.querySelector('output').textContent=amount;
 }
 function openShop(actor){
  keys.clear();
  const merchant=actor?.id;
- panel.querySelector('strong').textContent=actor?.name||'隨身背包';
+ panel.querySelector('strong').textContent=actor?.name||'隨身揹包';
  const stock=panel.querySelector('#stock'),bag=panel.querySelector('#contents');
  stock.hidden=!merchant;
  const message=panel.querySelector('p');
@@ -55,8 +55,8 @@ function openShop(actor){
   refresh();
   const {gear,bag:counts}=wallet.state;
   stock.innerHTML='<h3>店舖貨品</h3>';
-  bag.innerHTML='<h3>背包 · '+Object.keys(counts).length+' 種</h3>';
-  if(!Object.keys(counts).length)bag.append('背包暫時空置');
+  bag.innerHTML='<h3>揹包 · '+Object.keys(counts).length+' 種</h3>';
+  if(!Object.keys(counts).length)bag.append('揹包暫時空置');
   function row(item,buy){
    const {id,slot,name,icon}=item,worn=gear[slot]===id;
    const line=document.createElement('div'),img=new Image(),label=document.createElement('span');

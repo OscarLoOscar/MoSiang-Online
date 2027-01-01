@@ -373,6 +373,20 @@
     html += '<div class="mh-skill-schools">' + ORDER.map(function (k) {
       return '<button type="button" data-school="' + k + '" class="' + (k === showcaseSchool ? 'on' : '') + (k === eq ? ' equipped' : '') + '">' + SCHOOLS[k].name + '</button>';
     }).join('') + '</div>';
+    var sw = window.SCHOOL_WEAPONS && window.SCHOOL_WEAPONS[showcaseSchool];
+    if (sw) {
+      html += '<div class="mh-school-weapons"><div class="mh-sec">' + esc(sc.name) + ' 武器（itemlist 原版圖示／名稱）</div><div class="mh-sw-list">' +
+        (sw.weapons || []).map(function (w) {
+          return '<div class="mh-sw-item">' + (w.icon ? '<img src="' + w.icon + '" alt="">' : '') +
+            '<div><b>' + esc(w.name) + '</b> <span class="mh-sk-meta">#' + w.id +
+            (w.mod ? ' · 有 3D 武器模型' : '') + ((w.fxAssets && w.fxAssets.length) || (w.charFxAssets && w.charFxAssets.length) ? ' · 有武器特效資產' : '') + '</span>' +
+            (w.desc ? '<div class="mh-sw-desc">' + esc(w.desc) + '</div>' : '') + '</div></div>';
+        }).join('') + '</div>' +
+        (sw.hasFx ? '<div class="mh-sk-meta">武器特效：effect.pak m_' + esc(sw.alias) + '+10 / w_' + esc(sw.alias) + '+10（mod/chx/anm 存在）' +
+          ((sw.weapons && sw.weapons[0] && sw.weapons[0].charFxAssets && sw.weapons[0].charFxAssets.length) ? '；character.pak w_weapon_0x_' + esc(sw.alias) + ' 系列' : '') +
+          '；角色骨架動作：' + (showcaseSchool === 'sword' ? 'M_gum_01–04' : showcaseSchool === 'fist' ? 'M_kwon_01–04' : '暫時借用劍／拳 clips') + '</div>' : '') +
+        '</div>';
+    }
     html += '<div class="mh-sec">' + sc.name + ' — 5 門武功（基礎＋真）</div>';
     (schoolBranches[showcaseSchool] || []).forEach(function (br, i) {
       function card(def) {

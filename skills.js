@@ -29,6 +29,17 @@
     dart: [[12, 4, 1.50, 10], [16, 5, 1.70, 10], [19, 6, 1.90, 11], [15, 4, 1.60, 10], [18, 6, 1.80, 10]]
   };
 
+  // 已烘好嘅原版招式 ANM（motions.py 由 character.pak 抽出）：劍＝M_gum_01..04、拳＝M_kwon_01..04；
+  // 其餘武器流派暫時借用劍／拳動作。第 5 招重用第 4 段。
+  var SKILL_CLIPS = {
+    sword: ['m_gum_01.anm', 'm_gum_02.anm', 'm_gum_03.anm', 'm_gum_04.anm', 'm_gum_04.anm'],
+    fist: ['m_kwon_01.anm', 'm_kwon_02.anm', 'm_kwon_03.anm', 'm_kwon_04.anm', 'm_kwon_04.anm'],
+    saber: ['m_gum_01.anm', 'm_gum_02.anm', 'm_gum_03.anm', 'm_gum_04.anm', 'm_gum_04.anm'],
+    spear: ['m_gum_01.anm', 'm_gum_02.anm', 'm_gum_03.anm', 'm_gum_04.anm', 'm_gum_04.anm'],
+    bow: ['m_gum_01.anm', 'm_gum_02.anm', 'm_gum_03.anm', 'm_gum_04.anm', 'm_gum_04.anm'],
+    dart: ['m_kwon_01.anm', 'm_kwon_02.anm', 'm_kwon_03.anm', 'm_kwon_04.anm', 'm_kwon_04.anm']
+  };
+  function clipOf(def) { var list = SKILL_CLIPS[def.school] || SKILL_CLIPS.sword; return list[Math.min(def.branch || 0, list.length - 1)]; }
   function weaponSchool() {
     var s = wallet.state, wid = s.gear && s.gear['武器'];
     var it = wid != null && M.item(Number(wid));
@@ -60,7 +71,7 @@
       var base = M.skill(b.base), tru = M.skill(b.true);
       var p = PARAMS[key][i];
       var meta = function (s, isTrue) {
-        var o = { id: s.id, name: s.n, desc: s.d || '', anim: s.a || null, isTrue: !!isTrue, school: key, branch: i, kr: b.kr, mp: isTrue ? Math.round(p[0] * 1.3) : p[0], cd: p[1], power: +(p[2] * (isTrue ? 1.3 : 1)).toFixed(2), range: p[3] };
+        var o = { id: s.id, name: s.n, desc: s.d || '', anim: s.a || null, isTrue: !!isTrue, school: key, branch: i, kr: b.kr, mp: isTrue ? Math.round(p[0] * 1.3) : p[0], cd: p[1], power: +(p[2] * (isTrue ? 1.3 : 1)).toFixed(2), range: p[3], clip: SKILL_CLIPS[key][Math.min(i, 4)] };
         skillIndex[s.id] = o; return o;
       };
       return { kr: b.kr, baseId: b.base, trueId: b.true, params: p, base: meta(base, false), true: meta(tru, true) };
@@ -200,6 +211,12 @@
     }
     // 面向目標
     if (mob) player.rotation.y = Math.atan2(-(mob.x - player.position.x), -(mob.z - player.position.z));
+    // 播原版招式動作（3D loop 會用 window.mhSkillClip 覆蓋動作）
+    var clipName = clipOf(def), clipData = (typeof clips !== 'undefined' && clips) ? clips[clipName] : null;
+    if (clipData) {
+      var durMs = Math.max(260, Math.min(2000, clipData.length / clipData.fps * 1000));
+      window.mhSkillClip = { name: clipName, until: performance.now() + durMs };
+    }
     triggerFx(def, result, mob);
     try { refresh(); } catch (e) {}
     var battle = $('battle');
@@ -241,7 +258,7 @@
       var def = br.base;
       b.querySelector('.nm').textContent = def.name;
       b.querySelector('.sm').textContent = 'MP ' + def.mp + ' · ' + def.cd + 's';
-      b.title = def.name + '（' + def.kr + '）\n' + (def.desc || '') + '\n內力 ' + def.mp + ' · 冷卻 ' + def.cd + '秒 · 威力 ×' + def.power + ' · 射程 ' + def.range + ' · 第 ' + layerOf(def.id) + ' 層\n' + (def.anim ? '動畫：' + def.anim : '');
+      b.title = def.name + '（' + def.kr + '）\n' + (def.desc || '') + '\n內力 ' + def.mp + ' · 冷卻 ' + def.cd + '秒 · 威力 ×' + def.power + ' · 射程 ' + def.range + ' · 第 ' + layerOf(def.id) + ' 層\n' + ('動作：' + def.clip + (def.anim ? ' · 特效：' + def.anim : ''));
       var left = cd[def.id] ? (cd[def.id] - now) / 1000 : 0;
       b.classList.toggle('cooling', left > 0);
       b.classList.toggle('nomp', s.mp < def.mp);
@@ -288,6 +305,7 @@
     try { localStorage.setItem('mh.skillSchool', key); } catch (e) {}
     updateBar();
   }
+  function clipDataExists(name) { return typeof clips !== 'undefined' && !!(clips && clips[name]); }
   function renderShowcase() {
     if (!showcaseEl) return;
     var eq = weaponSchool();
@@ -306,6 +324,7 @@
           '<div class="mh-sk-top"><span class="mh-sk-name">' + (def.isTrue ? '真·' : '') + esc(def.name) + '</span>' +
           '<span class="mh-sk-meta">#' + def.id + '</span></div>' +
           '<div class="mh-sk-meta">內力 ' + def.mp + ' · 冷卻 ' + def.cd + '秒 · 威力 ×' + def.power + ' · 射程 ' + def.range + (def.anim ? ' · ' + esc(def.anim) : '') + '</div>' +
+          '<div class="mh-sk-meta">3D 動作：' + esc(def.clip) + (clipDataExists(def.clip) ? '（已烘 clips）' : '（未烘，重用 m_gum_02）') + '</div>' +
           (def.desc ? '<div class="mh-sk-desc">' + esc(def.desc) + '</div>' : '') +
           '<div class="mh-sk-foot"><button type="button" data-cast="' + def.id + '">施放</button><span class="mh-sk-layer">第 ' + layer + ' 層' + (layer < 12 ? '（熟練 ' + (xp % 5) + '/5）' : '（滿層）') + '</span></div>' +
           '</div>';

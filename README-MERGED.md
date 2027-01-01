@@ -50,3 +50,8 @@
 
 ## 技能施放／武功展示
 - `skills.js` + `skills.css`：底部技能快捷欄（目前流派 5 招，快捷鍵 1–5，顯示內力／冷卻）；「武功展示」dialog 可切換 6 流派、睇 30 門（基礎＋真共 60 招）原版名稱／說明／`.beff`／威力／冷卻／熟練層數，逐招「施放」。3D、2D 共用 DOM FX（招式名、斬擊／衝擊／投射、傷害數字）、扣內力、怪物扣血／擊殺／掉寶（8000 肉包／8007 蘭花）＋經驗＋銀兩；熟練每 5 次升 1 層（最多 12 層，每層威力 +4%）。
+
+### 原版招式動作 clips
+- `skill-clips.js`（由 `motions.py` 生成，約 5.7 MB）：從 character.pak 抽出 `M_gum_01/03/04`、`M_kwon_01..04` 用 `moxiang-3d/rig.py`＋source-samples 骨架蒙皮烘成 7 段 clips（fps ×2.4＝72，同 strike-data 手感一致）。
+- `skills.js` 施放時設定 `window.mhSkillClip`，`game.js` 3D loop 會用該 clip 覆蓋玩家動作（劍流派 → m_gum_01..04；拳 → m_kwon_01..04；刀/槍/弓/暗器暫借用）。第 5 招重用第 4 段；`m_gum_02.anm` 沿用 strike-data.js。
+- 2D 模式唔顯示角色骨架動作，繼續用 DOM FX。

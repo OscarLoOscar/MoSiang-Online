@@ -167,6 +167,7 @@ if(target){
 moving=oldX!==player.position.x||oldZ!==player.position.z;
 if(moving)player.rotation.y=Math.atan2(-dx,-dz);
 const fighting=fight(dt);
-animateActor(dt,fighting?'m_gum_02.anm':moving?(keys.has('Shift')?'m003.anm':'m002.anm'):'m001.anm');
+const skillClip=window.mhSkillClip&&now<window.mhSkillClip.until?window.mhSkillClip.name:null;
+animateActor(dt,skillClip||(fighting?'m_gum_02.anm':moving?(keys.has('Shift')?'m003.anm':'m002.anm'):'m001.anm'));
 player.position.y=elevation(player.position.x,player.position.z);pin.style.left=player.position.x/6.144+"%";pin.style.top=player.position.z/6.144+"%";const focus=player.position.clone().add(new THREE.Vector3(0,1.12,0));camera.position.copy(focus).add(new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch)*distance,Math.sin(pitch)*distance,Math.cos(yaw)*Math.cos(pitch)*distance));camera.lookAt(focus);sun.position.set(player.position.x-7,player.position.y+14,player.position.z+8);sun.target.position.copy(player.position);document.querySelector('#position').textContent=`X ${player.position.x.toFixed(1)} · Z ${player.position.z.toFixed(1)}`;document.querySelector('#state').textContent=fighting?'戰鬥':search?'尋路中':now<failedUntil?'無法到達':moving?(keys.has('Shift')?'跑步':'行走'):'待機';document.querySelector('#heading').textContent=['北','東','南','西'][((Math.round(yaw/(Math.PI/2))%4)+4)%4];npcs.update(now);renderer.render(scene,camera);requestAnimationFrame(render);}
 reset();

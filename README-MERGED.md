@@ -1,0 +1,46 @@
+# MoSiang-Online（lanzhou 工作副本）合併版
+
+本 chat 解碼資料（base）＋ MoSiang-Online repo（3D 蘭州玩法層）合併而成嘅可跑版本。
+
+## 點開
+- **`progress.html`** ← 合併進度檢查儀表板（即時載入資料做 10 項自我檢查、列出已接入位置同未完成缺口）
+- `index.html` — 原 MoSiang-Online 3D 蘭州 app；header nav 多咗「**資料庫**」（世界／任務／物品／武功／特效／貼圖 overlay）同「**進度檢查**」
+- `textures.html` — 7,378 張 PAK 貼圖 PNG 瀏覽（可按 PAK 篩選、搜尋、放大）
+- `demo.html` — 原 web-bundle 完整資料瀏覽器（物品／武功／世界／特效／任務）
+- 全部用 Chrome 直接開檔案就得（毋須 server）。
+
+## 合併來源
+### Base：本 chat（`../moxiang-format-research/`）
+| 資料 | 數量 | 檔案 |
+|---|---:|---|
+| `.bin` + `.beff` 解碼 | 3,406 / 3,408 成功（2 舊 minimap 失敗） | `decode_bin.py` → `decoded-bin/` |
+| PAK 索引 | 6 PAK、20,052 項 | `*-index.json` |
+| 貼圖 PNG | 7,378 張（489.5 MB） | `textures-png/`（本資料夾用 symlink） |
+| JSON 表 | 418 檔 | `bin-json/` |
+| 物品 | 18,157（12,189 有說明） | `moxiang-data.js` |
+| 武功 | 6 流派 × 5 門 = 30（基礎＋真 60） | `moxiang-data.js` |
+| 世界 | 92 地圖 / 251 傳送點 / 356 NPC / 92 類型 / 583 怪物 | `moxiang-world.js` |
+| 任務 | 238 任務 / 1,460 子任務 / 2,199 triggers / 571 任務道具 / 108 任務 NPC | `moxiang-quests.js` |
+| 特效 | 2,985 `.beff` / 20,315 units / 19,613 triggers / 463 物件引用 | `moxiang-beff.js` |
+
+### 由 MoSiang-Online repo 合併入嚟（快照自 `outputs/lanzhou`，git bd4c302 + 未提交嘅 monster/combat 工作）
+- `world.js`（67 MB）：蘭州 map 17 — HFL 高度、STM 1,563 靜態網格、137 物件、TTB 碰撞遮罩
+- `npc-data.js`（11.7 MB）：11 個蘭州 NPC 模型／動畫／對話
+- `items-data.js`（8.5 MB）：商店 24 件貨、物品 icon、裝備 MOD 蒙皮／掛點
+- `monster-data.js`（7.2 MB）：5 種怪物模型／四個動作
+- `strike-data.js`（1.0 MB）：武器招式打擊 clip
+- `assets/`（character.js、motion.js、3D 貼圖）、`vendor/three.min.js`、`mini.png`
+- 玩法 code：`game.js`、`npc.js`、`shop.js`、`trade.js`、`combat.js`、`path.js`、`collision.js`、`test.cjs` 等
+- 抽取 script：`build.py`、`npc.py`、`items.py`、`monsters.py`、`objects.py`、`read_anm.py`、`pak_reader.py`
+
+## 本 chat 加落 app 嘅接入層
+- `moxiang-data.js` / `moxiang-world.js` / `moxiang-beff.js` / `moxiang-quests.js`：資料層
+- `textures-manifest.js`：貼圖清單（7,378）
+- `moxiang-integration.js` + `moxiang-integration.css`：nav 注入「資料庫」overlay（唔改原本玩法 code）
+- `merge-manifest.js`：進度頁所有數字來源
+- `index.html`：只加咗 1 個 CSS link 同 6 個 script 尾標籤
+
+## 注意
+- 本合併直接套用喺 `outputs/lanzhou`（MoSiang-Online 工作副本）：只新增資料檔／接入檔同修改 `index.html`（加 CSS link + 6 個 script 標籤），冇改動原有 `game.js`／`npc.js`／`shop.js`／`combat.js` 等玩法程式。另一份 `MoSiang-Online-merged/` 係同一內容嘅快照備份。
+- `textures-png` 係 symlink 去 `../moxiang-format-research/textures-png`；搬資料夾後要重建 symlink 或複製貼圖。
+- `build.py`／`npc.py`／`items.py`／`monsters.py` 嘅相對路徑假設本資料夾放喺 `moxiang-format-research` 隔籬（而家位置正確）。

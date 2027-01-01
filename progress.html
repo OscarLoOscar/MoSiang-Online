@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MoSiang-Online × 墨香資料 · 合併進度檢查</title>
+<style>
+:root{color-scheme:dark;--bg:#14110e;--panel:#1f1a15;--line:#3a2f25;--text:#f1e7d6;--muted:#a6967e;--gold:#e5b567;--accent:#8fc7a2;--ok:#7ddc98;--bad:#ff7b72;--warn:#f0c674}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+header{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+h1{font-size:19px;margin:0;color:var(--gold);font-weight:600}
+.sub{color:var(--muted);font-size:12px}
+.links{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.links a{padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--accent);text-decoration:none}
+.links a.gold{color:var(--gold)}
+main{padding:16px 20px 50px;max-width:1200px;margin:0 auto}
+h2{font-size:16px;color:var(--accent);margin:22px 0 8px}
+h2 small{color:var(--muted);font-weight:400;font-size:12px;margin-left:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.card .num{font-size:20px;color:var(--gold);font-weight:600}
+.card .lbl{color:var(--muted);font-size:12px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:13px;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:12px}
+tr:last-child td{border-bottom:none}
+.badge{display:inline-block;padding:1px 8px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.pass{background:#123a22;color:var(--ok);border:1px solid #1f5a36}
+.fail{background:#3a1512;color:var(--bad);border:1px solid #6b2a24}
+.warn{background:#3a2e12;color:var(--warn);border:1px solid #6b5524}
+.info{background:#1d2a33;color:#9fd0ea;border:1px solid #2d4a5c}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:#d9cdb8;word-break:break-all}
+.muted{color:var(--muted)}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:2px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.box h3{margin:0 0 6px;font-size:14px;color:var(--gold)}
+#overall{margin:10px 0;padding:9px 12px;border-radius:10px;font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>MoSiang-Online × 墨香解碼資料 · 合併進度檢查</h1><div class="sub" id="gen"></div></div>
+  <div class="links">
+    <a class="gold" href="index.html">▶ 開 3D 蘭州（index.html）</a>
+    <a href="textures.html">貼圖庫（7,378）</a>
+    <a href="demo.html">資料 demo</a>
+  </div>
+</header>
+<main>
+  <div id="overall" class="card">正在執行即時檢查…</div>
+  <div class="cards" id="cards"></div>
+
+  <h2>即時自我檢查 <small>實際載入本資料夾嘅 JS 資料並驗證數量／查詢，非只讀數字</small></h2>
+  <table id="checks"><thead><tr><th style="width:36px">#</th><th>檢查項目</th><th style="width:70px">結果</th><th>實測</th></tr></thead><tbody></tbody></table>
+
+  <h2>合併來源對照 <small>本 chat 資料作為 base；MoSiang-Online repo 補上 3D 場景與玩法層</small></h2>
+  <div class="two">
+    <div class="box"><h3>Base：本 chat 解碼／整理（已接入）</h3>
+      <table id="chatTable"><thead><tr><th>資料</th><th>數量</th><th>喺 app 邊度用</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="box"><h3>由 MoSiang-Online repo 合併入嚟（今次 chat 冇）</h3>
+      <table id="repoTable"><thead><tr><th>項目</th><th>狀態</th><th>資料</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+
+  <h2>接入位置</h2>
+  <div class="box">
+    <ul>
+      <li><a href="index.html" style="color:var(--accent)">index.html</a>：原 3D 蘭州 app，header nav 新增「<b>資料庫</b>」按鈕（overlay 6 個 tab：世界／任務／物品／武功／特效／貼圖）、「<b>進度檢查</b>」連結；尾部載入 <span class="code">moxiang-data.js / moxiang-world.js / moxiang-beff.js / moxiang-quests.js / textures-manifest.js / moxiang-integration.js</span>。</li>
+      <li><a href="textures.html" style="color:var(--accent)">textures.html</a>：7,378 張 PAK 貼圖 PNG 瀏覽（按 PAK 篩選、檔名搜尋、縮圖、click 放大）；<span class="code">textures-png/</span> 係 symlink → <span class="code">../moxiang-format-research/textures-png</span>。</li>
+      <li><a href="demo.html" style="color:var(--accent)">demo.html</a>：原 web-bundle 完整資料瀏覽器（物品／武功／世界／特效／任務）。</li>
+      <li><span class="code">moxiang-integration.js / .css</span>：overlay 邏輯與樣式（唔改原本 game.js / npc.js / shop.js / combat.js）。</li>
+      <li><span class="code">merge-manifest.js</span>：本頁所有數字來源（由 build 時掃描報告生成）。</li>
+    </ul>
+  </div>
+
+  <h2>未完成／已知缺口</h2>
+  <div class="box" id="gaps"></div>
+</main>
+<script src="merge-manifest.js"></script>
+<script src="moxiang-data.js"></script>
+<script src="moxiang-world.js"></script>
+<script src="moxiang-beff.js"></script>
+<script src="moxiang-quests.js"></script>
+<script src="textures-manifest.js"></script>
+<script>
+(function(){
+  'use strict';
+  const MF=window.MERGE_MANIFEST, M=window.MoxiangData, W=window.MoxiangWorld, E=window.MoxiangEffects, Q=window.MoxiangQuests, T=window.MOXIANG_TEXTURES;
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const C=MF.chat, R=MF.repo;
+  $('gen').textContent='生成時間 '+MF.generated+' · 快照來源：'+R.snapshot_from;
+
+  // 摘要卡
+  const cards=[
+    [C.client_files_decoded+' / '+C.client_files_total,'.bin＋.beff 已解碼客戶端檔'],
+    [C.bin_ok+' / '+(C.bin_ok+C.bin_failed_count),'`.bin` 解碼成功（2 舊檔失敗）'],
+    [C.beff_ok,'`.beff` 特效腳本解碼成功'],
+    [C.pak_entries.toLocaleString(),'PAK 項目已索引（6 PAK）'],
+    [C.textures_png.toLocaleString(),'PAK 貼圖 PNG（'+C.textures_mb+' MB）'],
+    [C.items.toLocaleString(),'物品（'+C.items_with_description.toLocaleString()+' 有說明）'],
+    [C.maps+' / '+C.portals,'地圖 / 傳送點'],
+    [C.quests+' / '+C.subquests,'任務 / 子任務'],
+    [C.effects.toLocaleString(),'`.beff` 特效已解析']
+  ];
+  $('cards').innerHTML=cards.map(c=>'<div class="card"><div class="num">'+esc(c[0])+'</div><div class="lbl">'+esc(c[1])+'</div></div>').join('');
+
+  // 即時檢查
+  const results=[];
+  function check(name,fn){ let ok=false, detail=''; try{ const r=fn(); ok=!!r.ok; detail=r.detail||''; }catch(e){ ok=false; detail='EXCEPTION '+e.message; } results.push({name,ok,detail}); }
+  check('moxiang-data.js：物品表 18,157 件',()=>{const n=M&&M.items?M.items.length:-1;return {ok:n===18157,detail:'items='+n+' · 有說明 '+M.items.filter(i=>i.d).length+' · 武功 '+M.schools.length+' 流派 '+Object.keys(M.skills).length+' 技能'}});
+  check('物品查詢：item(11000)=桃木、searchItems("金创药")',()=>{const it=M.item(11000);const s=M.searchItems('金创药',20);return {ok:it&&it.n==='桃木'&&s.length>0,detail:'item(11000).n='+(it&&it.n)+' · searchItems("金创药")='+s.length+' 件 · desc='+(it&&it.d||'').slice(0,24)+'…'}});
+  check('MoxiangData.attachAlpha 已提供（30/30 招式配對用）',()=>({ok:typeof M.attachAlpha==='function',detail:'typeof attachAlpha='+typeof M.attachAlpha}));
+  check('moxiang-world.js：92 地圖 / 251 傳送點 / 356 NPC / 583 怪物',()=>{return {ok:W.maps().length===92&&W.world.portals.length===251&&W.world.npcs.length===356&&W.monsters.length===583,detail:'maps='+W.maps().length+' portals='+W.world.portals.length+' npcs='+W.world.npcs.length+' npc_types='+W.world.npc_types.length+' monsters='+W.monsters.length}});
+  check('世界查詢：map(17)=兰州、findRoute(北京→泰山北麓) 有路',()=>{const m=W.map(17);const r=W.findRoute('北京','泰山北麓');return {ok:!!(m&&m.name==='兰州'&&r&&r.length>0),detail:'map(17).name='+(m&&m.name)+' · portalsFrom(17)='+W.portalsFrom(17).length+' · route='+(r?r.map(p=>'#'+p.id+' '+p.to_map).join(', '):'null')}});
+  check('moxiang-beff.js：2,985 特效、units/triggers、物件引用',()=>{const e=E.get('m_combo_gum01');const o=E.objectRef('eff_ex_chain1_3.chx');return {ok:E.names().length>=2985&&e&&e.units.length===5&&e.triggers.length===5&&o&&o.paks.includes('effect.pak'),detail:'effects='+E.names().length+' · m_combo_gum01: '+e.units.length+' units/'+e.triggers.length+' triggers · eff_ex_chain1_3.chx: '+o.count+' 次 喺 '+o.paks.join(',')+' · lists='+Object.keys(E.lists).length}});
+  check('moxiang-quests.js：238 任務、1,460 子任務、2,199 triggers',()=>{let subs=0,trigs=0;Q.all().forEach(q=>q.subquests.forEach(s=>{subs++;trigs+=s.triggers.length}));const q1=Q.get(1);const sr=Q.search('石珠').map(q=>q.id);return {ok:Q.all().length===238&&subs===1460&&trigs===2199&&q1&&q1.subquests.length===4&&sr.length>=5,detail:'quests='+Q.all().length+' subquests='+subs+' triggers='+trigs+' · quest1子任務='+q1.subquests.length+' · 搜"石珠"→'+sr.join(',')}});
+  check('任務文字合併：title / desc 同 queststring 對上',()=>{const s=Q.sub(1,1);return {ok:!!(s&&s.title&&s.desc),detail:'quest 1 / sub 1 title="'+(s&&s.title)+'" desc="'+((s&&s.desc)||'').slice(0,30)+'…"'}});
+  check('textures-manifest.js：7,378 張、6 個 PAK',()=>{const p=T?Object.fromEntries(Object.entries(T.paks).map(([k,v])=>[k,v.length])):null;return {ok:T&&T.total===7378&&Object.keys(T.paks).length===6,detail:'total='+(T&&T.total)+' · '+JSON.stringify(p)}});
+
+  // 貼圖實際載入抽測（每個 PAK 一張）
+  const probes=[['character','w25290.png'],['map','101-10_soongsan_door.png'],['effect','eff_snowflower_09.png'],['monster','l815.png'],['npc','n225.png'],['pet','baby.png']];
+  const texCheck={name:'貼圖檔案實際載入（每個 PAK 抽 1 張）',ok:null,detail:'載入中…'};
+  results.push(texCheck);
+  let loaded=0, done=0;
+  probes.forEach(([pak,file])=>{const im=new Image();im.onload=()=>{loaded++;finish()};im.onerror=()=>finish();im.src='textures-png/'+pak+'/'+file});
+  function finish(){done++; if(done<probes.length)return; texCheck.ok=loaded===probes.length; texCheck.detail=loaded+'/'+probes.length+' 張成功（'+(loaded===probes.length?'symlink textures-png 正常':'請檢查 textures-png symlink')+'）'; renderChecks(); }
+
+  function renderChecks(){
+    const pass=results.filter(r=>r.ok).length;
+    $('overall').innerHTML='<span class="badge '+(pass===results.length?'pass':'warn')+'">'+pass+' / '+results.length+' 項通過</span>　'+(pass===results.length?'✅ 所有即時檢查通過：本 chat 解碼資料已完整載入並接入 MoSiang-Online-merged。':'⚠️ 有檢查未通過，請睇下面詳情。');
+    $('checks').querySelector('tbody').innerHTML=results.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+esc(r.name)+'</td><td><span class="badge '+(r.ok===null?'info':r.ok?'pass':'fail')+'">'+(r.ok===null?'…':r.ok?'PASS':'FAIL')+'</span></td><td class="code">'+esc(r.detail)+'</td></tr>').join('');
+  }
+
+  // Base 表
+  const chatRows=[
+    ['物品 items',C.items.toLocaleString()+' 件（'+C.items_with_description.toLocaleString()+' 有說明）','資料庫→物品；demo'],
+    ['武功 skills',C.schools+' 流派 / '+C.branches+' 門 / '+C.skills.toLocaleString()+' 技能','資料庫→武功；attachAlpha'],
+    ['世界 world',C.maps+' 地圖 / '+C.portals+' 傳送點 / '+C.npcs+' NPC / '+C.npc_types+' 類型','資料庫→世界'],
+    ['怪物 monsters',C.monsters+' 隻','MoxiangWorld.monster()；配合 repo combat'],
+    ['任務 quests',C.quests+' 任務 / '+C.subquests+' 子任務 / '+C.quest_triggers.toLocaleString()+' triggers','資料庫→任務'],
+    ['任務道具／NPC',C.quest_items+' / '+C.quest_npcs,'MoxiangQuests.item()/npcs'],
+    ['特效 beff',C.effects.toLocaleString()+' 檔 / '+C.effect_units.toLocaleString()+' units / '+C.effect_triggers.toLocaleString()+' triggers','資料庫→特效'],
+    ['特效物件 refs',C.effect_objects+' 個','objectRef()／searchByObject()'],
+    ['貼圖 textures',C.textures_png.toLocaleString()+' PNG（'+C.textures_mb+' MB）','textures.html；資料庫→貼圖'],
+    ['解碼客戶端檔',C.client_files_decoded+' / '+C.client_files_total+'（.bin '+C.bin_ok+'/420、.beff '+C.beff_ok+'/2,988）','decoded-bin/'],
+    ['PAK 索引','6 PAK、'+C.pak_entries.toLocaleString()+' 項','*-index.json']
+  ];
+  $('chatTable').querySelector('tbody').innerHTML=chatRows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td></tr>').join('');
+
+  // Repo 表
+  const fs=R.files;
+  const mb=n=>(n/1048576).toFixed(1)+' MB';
+  const repoRows=[
+    ['3D 蘭州 map 17 場景（world.js）','<span class="badge pass">已快照</span>',mb(fs['world_js'])+' · HFL 高度＋STM 1,563 網格＋137 物件＋TTB 碰撞'],
+    ['NPC 模型／動畫／對話（npc-data.js）','<span class="badge pass">已快照</span>',mb(fs['npc-data.js'])+' · 11 個蘭州 NPC'],
+    ['商店／背包／裝備（items-data.js）','<span class="badge pass">已快照</span>',mb(fs['items-data.js'])+' · 24 件貨＋MOD 蒙皮／掛點'],
+    ['怪物模型／動作（monster-data.js）','<span class="badge pass">已快照</span>',mb(fs['monster-data.js'])+' · 5 種怪物 idle/attack/hurt/die'],
+    ['打擊特效（strike-data.js）','<span class="badge pass">已快照</span>',mb(fs['strike-data.js'])+' · 武器招式 clip'],
+    ['Three.js runtime / 角色資產（vendor/, assets/, mini.png）','<span class="badge pass">已快照</span>','three.min.js、character.js、motion.js、mini.png '+mb(fs['mini.png'])],
+    ['玩法程式（game/npc/shop/trade/combat/path/collision）','<span class="badge pass">已快照</span>','A*、碰撞、商店交易、localStorage、討伐戰鬥、屬性回復'],
+    ['測試（test.cjs）','<span class="badge info">已快照</span>','node test.cjs（需配合 generated data）']
+  ];
+  $('repoTable').querySelector('tbody').innerHTML=repoRows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+r[1]+'</td><td class="code">'+esc(r[2])+'</td></tr>').join('');
+
+  // Gaps
+  $('gaps').innerHTML='<ul>'+
+    '<li>客戶端未解碼檔案 <b>1,284</b> 個（.wav 473、.mp3 16、客戶端散檔 .tif 295／.dds 215、.ttb 112、.bmhm 94、其他）</li>'+
+    '<li>PAK 內非貼圖項目約 <b>12,600</b> 項未轉換：.mod 6,059、.anm 4,416、.chx 1,380、.chr 244、.stm/.hfl/.lm/.vcl/.vch 等（目前只有 map 17 由 repo 解析到 3D）</li>'+
+    '<li>合成／強化／套裝／titan／suryun 等玩法表未砌 JSON；怪物 76 欄只解咗 id/name/model；物品 62 欄仍有大量 low confidence 欄位</li>'+
+    '<li>2 個舊 minimap .bin 校驗失敗：<span class="code">image/minimap/minimap28.bin</span>、<span class="code">minimap31.bin</span></li>'+
+    '<li>58 個 .beff 引用特效物件唔在 6 個 PAK；24 個 map ID 唔在 mapkindinfo</li>'+
+    '<li>3D app 只加咗資料 overlay，未將世界傳送點／任務／怪物表真正接入 3D 玩法邏輯；線上 chatgpt.site Alpha 未重新部署</li>'+
+    '<li>本合併已<b>直接套用</b>到 <span class="code">outputs/lanzhou</span>：只新增資料／接入檔＋<span class="code">index.html</span> 加 CSS link同 6 個 script 標籤；原有玩法程式（game.js／npc.js／shop.js／combat.js 等）冇改動。同內容嘅快照備份喺 <span class="code">outputs/MoSiang-Online-merged</span></li>'+
+    '</ul>';
+
+  renderChecks();
+})();
+</script>
+</body>
+</html>

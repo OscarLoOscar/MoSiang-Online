@@ -22,3 +22,7 @@
 @media(max-width:760px){#shop article{display:block}#shop section{max-height:32vh}nav{flex-wrap:wrap}#shop{padding:12px}}
 #stats,#vitals{font-size:13px;color:#e9d9a9;font-variant-numeric:tabular-nums;line-height:1.8}
 #stats{margin-top:14px;padding:10px;background:#0c1b19;border-left:2px solid var(--gold)}
+
+.beast{color:#ffb799;border-color:#ac6456;background:#321d19e8}
+#battle{font-size:13px;color:#f5cd91}
+#fallen{background:#182b27;border:1px solid var(--gold);color:var(--paper);padding:28px}

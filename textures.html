@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>墨香貼圖庫 · 7,378 PNG</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#14110e;color:#f1e7d6;font:14px/1.5 -apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+header{position:sticky;top:0;z-index:5;background:#14110ef2;backdrop-filter:blur(6px);border-bottom:1px solid #3a2f25;padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+h1{font-size:17px;margin:0;color:#e5b567}
+a.back{margin-left:auto;color:#8fc7a2;text-decoration:none;border:1px solid #3a2f25;padding:4px 10px;border-radius:8px}
+input{flex:1 1 220px;min-width:180px;padding:8px 10px;border-radius:8px;border:1px solid #3a2f25;background:#1f1a15;color:#f1e7d6}
+.paks{display:flex;gap:6px;flex-wrap:wrap}
+.pak{padding:5px 10px;border:1px solid #3a2f25;background:#1f1a15;color:#f1e7d6;border-radius:8px;cursor:pointer}
+.pak.on{border-color:#e5b567;color:#e5b567}
+main{padding:12px 16px 30px}
+.hint{color:#a6967e;font-size:13px;margin:0 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:8px}
+.tile{background:#1f1a15;border:1px solid #3a2f25;border-radius:8px;padding:4px;cursor:pointer;overflow:hidden}
+.tile img{width:100%;height:100px;object-fit:contain;display:block;background:#0f0c09;image-rendering:auto}
+.tile small{display:block;color:#a6967e;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 2px 0}
+#more{margin:14px auto;display:block;padding:8px 18px;border-radius:8px;border:1px solid #3a2f25;background:#1f1a15;color:#f1e7d6;cursor:pointer}
+#viewer{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+#viewer.on{display:flex}
+#viewer .box{background:#1f1a15;border:1px solid #3a2f25;border-radius:12px;padding:12px;max-width:94vw;max-height:94vh;display:flex;flex-direction:column;gap:8px}
+#viewer img{max-width:88vw;max-height:76vh;object-fit:contain;background:#0f0c09}
+#viewer .meta{color:#a6967e;font-size:12px;display:flex;gap:10px;align-items:center;word-break:break-all}
+#viewer button{padding:4px 12px;border-radius:8px;border:1px solid #3a2f25;background:#14110e;color:#f1e7d6;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1>墨香貼圖庫</h1>
+  <div class="paks" id="paks"></div>
+  <input id="q" placeholder="搜尋檔名，例如：turtl2、w25300、101-10、eff_snow" autocomplete="off">
+  <a class="back" href="progress.html">← 進度檢查</a>
+</header>
+<main>
+  <div class="hint" id="hint"></div>
+  <div class="grid" id="grid"></div>
+  <button id="more" hidden>顯示更多</button>
+</main>
+<div id="viewer"><div class="box"><img id="vimg" alt=""><div class="meta"><span id="vmeta"></span><button id="vclose">關閉</button></div></div></div>
+<script src="textures-manifest.js"></script>
+<script>
+(function(){
+  const T=window.MOXIANG_TEXTURES, $=id=>document.getElementById(id);
+  let pak='all', all=[];
+  for(const k of Object.keys(T.paks)) for(const f of T.paks[k]) all.push({pak:k,name:f,lower:f.toLowerCase()});
+  let cur=[], shown=0; const PAGE=140;
+  $('paks').innerHTML='<button class="pak on" data-pak="all">全部 '+T.total+'</button>'+Object.entries(T.paks).map(([k,v])=>'<button class="pak" data-pak="'+k+'">'+k+' '+v.length+'</button>').join('');
+  $('paks').addEventListener('click',e=>{const b=e.target.closest('.pak');if(!b)return;pak=b.dataset.pak;document.querySelectorAll('.pak').forEach(x=>x.classList.toggle('on',x===b));run()});
+  $('q').addEventListener('input',()=>run());
+  function run(){
+    const q=$('q').value.trim().toLowerCase();
+    cur=all.filter(x=>(pak==='all'||x.pak===pak)&&(!q||x.lower.includes(q)));
+    shown=0;$('grid').innerHTML='';$('hint').textContent='共 '+cur.length+' 張 PNG'+(q?'（搜尋：'+q+'）':'');page();
+  }
+  function page(){
+    const end=Math.min(cur.length,shown+PAGE);
+    let h='';
+    for(let i=shown;i<end;i++){const x=cur[i];h+='<div class="tile" data-i="'+i+'"><img loading="lazy" src="textures-png/'+x.pak+'/'+encodeURIComponent(x.name)+'" alt=""><small>'+esc(x.name.replace(/\.png$/i,''))+'</small></div>'}
+    $('grid').insertAdjacentHTML('beforeend',h);shown=end;$('more').hidden=shown>=cur.length;
+  }
+  $('more').onclick=page;
+  function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+  $('grid').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;const x=cur[+t.dataset.i];$('vimg').src='textures-png/'+x.pak+'/'+encodeURIComponent(x.name);$('vmeta').textContent=x.pak+'/'+x.name;$('viewer').classList.add('on')});
+  $('viewer').onclick=e=>{if(e.target.id==='viewer'||e.target.id==='vclose'){$('viewer').classList.remove('on');$('vimg').src=''}};
+  window.addEventListener('keydown',e=>{if(e.key==='Escape'){$('viewer').classList.remove('on');$('vimg').src=''}});
+  run();
+})();
+</script>
+</body>
+</html>

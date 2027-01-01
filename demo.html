@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>墨香原版資料 · 物品、武功、世界與特效</title>
+<style>
+:root{color-scheme:dark;--bg:#14110e;--panel:#1f1a15;--line:#3a2f25;--text:#f1e7d6;--muted:#a6967e;--gold:#e5b567;--accent:#8fc7a2}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 -apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+header{padding:18px 20px 10px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+h1{font-size:19px;margin:0;color:var(--gold);font-weight:600}
+.tabs{display:flex;gap:8px;margin-left:auto;flex-wrap:wrap}
+.tab{padding:6px 14px;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:8px;cursor:pointer}
+.tab.on{border-color:var(--gold);color:var(--gold)}
+main{padding:16px 20px 40px;max-width:1180px;margin:0 auto}
+.search{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:15px}
+.hint{color:var(--muted);font-size:13px;margin:6px 0 12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.card h3{margin:0 0 4px;font-size:15px;color:var(--gold)}
+.card .meta{color:var(--muted);font-size:12px}
+.card p{margin:6px 0 0;font-size:13px;color:#d9cdb8;white-space:pre-wrap}
+.school{margin:0 0 18px}
+.school h2{font-size:17px;color:var(--accent);margin:0 0 8px}
+.branch{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.branch .kr{grid-column:1/-1;color:var(--muted);font-size:12px;margin-top:4px}
+.tech{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--panel)}
+.tech.true{border-color:#5b4a2e}
+.tech b{color:var(--gold)}
+.tech small{display:block;color:var(--muted);margin-top:2px}
+.tech p{margin:5px 0 0;font-size:13px;white-space:pre-wrap}
+.stack{display:flex;flex-direction:column;gap:8px}
+.hidden{display:none}
+details.card summary{cursor:pointer}
+details.card summary b{color:var(--gold)}
+details.card>div{font-size:13px;margin:3px 0;color:#d9cdb8}
+.trig span{white-space:nowrap}
+@media(max-width:640px){.branch{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>墨香原版資料</h1>
+  <div class="tabs">
+    <button class="tab on" id="tabItems">物品 (18,157)</button>
+    <button class="tab" id="tabSkills">武功 (6 流派)</button>
+    <button class="tab" id="tabWorld">世界 (92 地圖)</button>
+    <button class="tab" id="tabBeff">特效 (.beff)</button>
+    <button class="tab" id="tabQuests">任務 (238)</button>
+  </div>
+</header>
+<main>
+  <section id="itemsView">
+    <input class="search" id="q" placeholder="輸入物品名稱、ID 或說明關鍵字，例如：桃木、11000、金创药、拳套" autocomplete="off">
+    <div class="hint" id="itemHint">顯示前 200 項，請輸入關鍵字搜尋。</div>
+    <div class="stack" id="itemList"></div>
+  </section>
+  <section id="skillsView" class="hidden"></section>
+  <section id="worldView" class="hidden">
+    <input class="search" id="wq" placeholder="搜尋地圖名或 ID，例如：北京、1、泰山、洛陽" autocomplete="off">
+    <div class="hint" id="worldHint"></div>
+    <div class="stack" id="worldList"></div>
+  </section>
+  <section id="beffView" class="hidden">
+    <input class="search" id="bq" placeholder="搜尋特效檔名或特效物件，例如：combo_gum、eff_ex_chain1_3.chx、maintain" autocomplete="off">
+    <div class="hint" id="beffHint">輸入關鍵字搜尋 2,988 個 .beff 特效腳本（2,719 個有內容）</div>
+    <div class="stack" id="beffList"></div>
+  </section>
+  <section id="questsView" class="hidden">
+    <input class="search" id="qq" placeholder="輸入任務 ID、標題或說明關鍵字，例如：1、石珠、老铁匠" autocomplete="off">
+    <div class="hint" id="questHint"></div>
+    <div class="stack" id="questList"></div>
+  </section>
+</main>
+<script src="moxiang-data.js"></script>
+<script src="moxiang-world.js"></script>
+<script src="moxiang-beff.js"></script>
+<script src="moxiang-quests.js"></script>
+<script>
+(function(){
+  const M=window.MoxiangData, W=window.MoxiangWorld, E=window.MoxiangEffects;
+  const $=id=>document.getElementById(id);
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+  // ---- items ----
+  function renderItems(list,q){
+    const el=$('itemList');
+    if(!q){el.innerHTML='';$('itemHint').textContent='顯示前 200 項，請輸入關鍵字搜尋。';return}
+    const shown=list.slice(0,200);
+    $('itemHint').textContent='找到 '+list.length+' 項'+(list.length>200?'（顯示前 200 項）':'');
+    el.innerHTML=shown.map(i=>{
+      const meta=[i.id,'類別 '+i.c,i.w?'流派 '+i.w:'',i.e?'部位 '+i.e:'',i.b!=null?'買價 '+i.b:'',i.s!=null?'賣價 '+i.s:'',i.t&&i.t!==9999?'期限 '+i.t+' 分鐘':(i.t===9999?'永久':'')].filter(Boolean).join(' · ');
+      return '<div class="card"><h3>'+esc(i.n)+'</h3><div class="meta">'+esc(meta)+'</div>'+(i.d?'<p>'+esc(i.d)+'</p>':'')+'</div>';
+    }).join('');
+  }
+  let timer=null;
+  $('q').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>{const q=$('q').value.trim();renderItems(q?M.searchItems(q,100000):[],q)},120)});
+
+  // ---- skills ----
+  const byId=id=>M.skill(id);
+  function techCard(s){if(!s)return '';return '<div class="tech'+(s.n.indexOf('真')===0?' true':'')+'"><b>'+esc(s.n)+'</b> <small style="display:inline">#'+s.id+(s.a?' · '+esc(s.a):'')+'</small>'+(s.d?'<p>'+esc(s.d)+'</p>':'')+'</div>'}
+  $('skillsView').innerHTML=M.schools.map(sc=>'<div class="school"><h2>'+esc(sc.name)+'</h2>'+sc.branches.map(b=>'<div class="branch"><div class="kr">'+esc(b.kr)+'（技能 #'+b.base+' / #'+b.true+'）</div>'+techCard(byId(b.base))+techCard(byId(b.true))+'</div>').join('')+'</div>').join('');
+
+  // ---- world ----
+  function renderWorld(q){
+    const maps=W.searchMaps(q);
+    $('worldHint').textContent='共 '+maps.length+' 張地圖（'+(W.world.portals||[]).length+' 條傳送點、'+W.world.npcs.length+' 個 NPC 擺位、'+W.monsters.length+' 隻怪物）';
+    $('worldList').innerHTML=maps.map(m=>{
+      const ps=W.portalsFrom(m.id);
+      const ns=W.npcsInMap(m.id);
+      const portals=ps.map(p=>'<div>→ '+esc(p.to_map)+' (#'+p.to_map_id+') 由 ('+p.from_xy.join(',')+') 去 ('+p.to_xy.join(',')+') · 傳送點 #'+p.id+'</div>').join('')||'<div class="meta">冇出發傳送點</div>';
+      const npcs=ns.map(n=>'<div>'+esc(n.template_name||n.template_id)+' · '+esc(n.label||n.template_name)+' @ ('+n.x+','+n.y+')'+(n.dir?' dir '+n.dir:'')+'</div>').join('')||'<div class="meta">冇 NPC</div>';
+      return '<details class="card"><summary><b>'+esc(m.name||('map '+m.id))+'</b> <span class="meta">#'+m.id+' · '+esc(m.kind||'—')+' · '+ps.length+' 傳送點 · '+ns.length+' NPC</span></summary><div class="meta">傳送點（出發）</div>'+portals+'<div class="meta" style="margin-top:6px">NPC</div>'+npcs+'</details>';
+    }).join('');
+  }
+  $('wq').addEventListener('input',()=>renderWorld($('wq').value.trim()));
+  renderWorld('');
+
+  // ---- beff ----
+  function effectCard(k){
+    const e=E.get(k);
+    if(!e||e.empty)return '<div class="card"><h3>'+esc(k)+'</h3><div class="meta">'+(e&&e.comment?'註解：'+esc(e.comment):'空檔')+'</div></div>';
+    const uc={};for(const u of (e.units||[]))uc[u.type]=(uc[u.type]||0)+1;
+    const units=(e.units||[]).map(u=>{
+      const props=Object.entries(u.props||{}).map(([a,b])=>a+'='+(Array.isArray(b)?b.join('/'):b)).join(' ');
+      return '<div><b>#'+u.id+' '+esc(u.type)+'</b>'+(u.arg?' arg '+esc(u.arg):'')+(props?' '+esc(props):'')+'</div>';
+    }).join('');
+    const tr=(e.triggers||[]).map(t=>'<span>'+esc(t.time)+'→#'+t.unit+':'+esc(t.action)+'</span>').join(' · ');
+    return '<div class="card"><h3>'+esc(k)+'</h3><div class="meta">'+esc(Object.entries(uc).map(([a,b])=>a+' '+b).join(' · '))+(e.end_time?' · 結束 '+esc(e.end_time):'')+'</div>'+units+(tr?'<div class="meta" style="margin-top:5px">Triggers</div><p class="trig">'+tr+'</p>':'')+'</div>';
+  }
+  function renderBeff(q){
+    if(!q){$('beffList').innerHTML='';$('beffHint').textContent='輸入關鍵字搜尋 2,988 個 .beff 特效腳本（2,719 個有內容）';return}
+    const names=E.search(q,10), objs=E.searchByObject(q,10);
+    let html=names.map(effectCard).join('');
+    for(const o of objs){
+      const r=E.objectRef(o);
+      html+='<div class="card"><h3>特效物件 '+esc(o)+'</h3><div class="meta">被引用 '+r.count+' 次 · 所在 PAK: '+esc((r.paks||[]).join(', ')||'（唔在 6 個 PAK）')+'</div><p>特效：'+esc((r.effects||[]).slice(0,12).join(', '))+(r.effects&&r.effects.length>12?' …':'')+'</p></div>';
+    }
+    $('beffHint').textContent='特效 '+names.length+' 個 · 特效物件 '+objs.length+' 個';
+    $('beffList').innerHTML=html||'<div class="hint">冇結果</div>';
+  }
+  $('bq').addEventListener('input',()=>renderBeff($('bq').value.trim()));
+
+  // ---- quests ----
+  const Q=window.MoxiangQuests;
+  function cmdText(c){return c.cmd+(c.args&&c.args.length?' '+c.args.join(' '):'')}
+  function subCard(s,qid){
+    const limits=(s.limits||[]).map(cmdText).join('；');
+    const trigs=(s.triggers||[]).map(t=>{
+      const cond=(t.conditions||[]).map(cmdText).join(' ');
+      const acts=(t.actions||[]).map(cmdText).join(' → ');
+      return '<div>條件 '+esc(cond)+' ⇒ '+esc(acts)+'</div>';
+    }).join('');
+    const npcs=(s.npc_script||[]).map(n=>cmdText(n)).join('；');
+    const add=(s.npc_add||[]).map(n=>cmdText(n)).join('；');
+    return '<div class="tech"><b>#'+esc(qid)+' / 子任務 '+esc(s.n)+(s.title?' · '+esc(s.title):'')+'</b>'+(s.desc?'<p>'+esc(s.desc)+'</p>':'')+
+      (limits?'<small>限制：'+esc(limits)+'</small>':'')+
+      (trigs?'<small>觸發：</small>'+trigs:'')+
+      (npcs?'<small>NPC 腳本：'+esc(npcs)+'</small>':'')+
+      (add?'<small>NPC 追加：'+esc(add)+'</small>':'')+'</div>';
+  }
+  function renderQuests(q){
+    if(!Q){$('questHint').textContent='未載入 moxiang-quests.js';return}
+    let list, hint;
+    if(!q){list=Q.all().slice(0,8);hint='顯示前 8 個任務（共 '+Q.all().length+' 個、1,460 個子任務），輸入任務 ID 或關鍵字搜尋';}
+    else{list=Q.search(q,30);hint='找到 '+list.length+' 個任務';}
+    $('questHint').textContent=hint;
+    $('questList').innerHTML=list.map(qq=>'<div class="card"><h3>任務 #'+qq.id+'</h3>'+(qq.subquests||[]).map(s=>subCard(s,qq.id)).join('')+'</div>').join('')||'<div class="hint">冇結果</div>';
+  }
+  $('qq').addEventListener('input',()=>renderQuests($('qq').value.trim()));
+  renderQuests('');
+
+  // ---- tabs ----
+  const views={tabItems:'itemsView',tabSkills:'skillsView',tabWorld:'worldView',tabBeff:'beffView',tabQuests:'questsView'};
+  function showTab(id){
+    for(const [t,v] of Object.entries(views)){$(t).classList.toggle('on',t===id);$(v).classList.toggle('hidden',t!==id)}
+  }
+  for(const t in views)$(t).onclick=()=>showTab(t);
+})();
+</script>
+</body>
+</html>

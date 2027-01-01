@@ -97,7 +97,7 @@ assert.deepEqual(full.state,restored.state);
 const legacy={silver:148000,bag:{11000:1,23000:1},gear:{武器:11000,衣服:23000}};
 save=JSON.stringify(legacy);
 const hero=inventory(catalog,storage);
-assert.deepEqual(hero.state,{...legacy,hp:800,mp:300});
+assert.deepEqual(hero.state,{...legacy,hp:800,mp:300,xp:0,encounters:{}});
 const act=(op,id)=>assert.equal(hero.change(op,id,catalog[id].merchant),'');
 for(const id of [23050,25000,25050,27000,27050]){
  act('buy',id);act('equip',id);
@@ -119,3 +119,27 @@ for(const id of [23050,25050,27050])act('equip',id);
 assert.equal(hero.state.hp,1200);assert.equal(hero.state.mp,600);
 assert.equal(stats().defense,0);
 assert.deepEqual(inventory(catalog,storage).state,hero.state);
+const {beasts,spawns,exchange,health}=Function(fs.readFileSync('monster-data.js','utf8')+';'+fs.readFileSync('combat.js','utf8')+';return {beasts,spawns,exchange,health}')();
+for(const mob of spawns){
+ assert(plan(spawn,mob).length,'unreachable '+mob.kind);
+ const spec=beasts[mob.kind];
+ for(const clip of Object.values(spec.actions)){
+  clip.frames.forEach((f,i)=>assert.equal(Buffer.from(f,'base64').length,clip.length*6*spec.parts[i].uv.length));
+ }
+}
+const mob=spawns[0],next=structuredClone(hero.state),attr=hero.stats(next.gear);
+const hit=exchange(next,mob,attr,1000,()=>0);
+assert(hit.taken>0&&hit.hit>0);
+assert.equal(hero.commit(next),'');
+const resume=inventory(catalog,storage);
+assert.equal(health(resume.state,mob,1001),beasts[1].hp-hit.hit);
+while(health(next,mob,1001))exchange(next,mob,attr,1001,()=>0);
+assert.equal(next.xp,beasts[1].xp);
+assert.equal(next.silver,hero.state.silver+beasts[1].coins);
+assert.equal(next.bag[8000],1);
+assert.equal(exchange(next,mob,attr,1002),null);
+assert.equal(health(next,mob,31001),beasts[1].hp);
+next.hp=1;
+exchange(next,mob,attr,31002,()=>0);
+assert.equal(next.hp,0);
+assert.equal(exchange(next,mob,attr,31003),null);

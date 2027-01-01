@@ -35,10 +35,13 @@ function elevation(x,z){
  down.ray.origin.set(x,y+1.6,z);
  return (down.intersectObjects(floors,false)[0]?.point.y??y)+.014;
 }
+const walls=collision(world.blocked);
 const pin=document.querySelector('#pin');
 document.querySelector('#mini').onclick=e=>{
  const r=e.currentTarget.getBoundingClientRect();
- player.position.set(1+(e.clientX-r.left)/r.width*612,0,1+(e.clientY-r.top)/r.height*612);
+ const x=1+(e.clientX-r.left)/r.width*612,z=1+(e.clientY-r.top)/r.height*612;
+ if(!walls.clear(x,z))return;
+ player.position.set(x,0,z);
  target=null;destination.visible=false;canvas.focus();
 };
 const player=new THREE.Group();scene.add(player);const model=new THREE.Group();model.scale.setScalar(.012);player.add(model);
@@ -94,9 +97,9 @@ function animateActor(dt,next){
   mesh.geometry.computeBoundingSphere();
  }
 }
-function render(now){const oldX=player.position.x,oldZ=player.position.z;const dt=last?Math.min((now-last)/1000,.05):0;last=now;const right=Number(keys.has('d')||keys.has('ArrowRight'))-Number(keys.has('a')||keys.has('ArrowLeft')),forward=Number(keys.has('w')||keys.has('ArrowUp'))-Number(keys.has('s')||keys.has('ArrowDown'));let dx=right*Math.cos(yaw)-forward*Math.sin(yaw),dz=-right*Math.sin(yaw)-forward*Math.cos(yaw),remaining=Infinity;if(target){dx=target.x-player.position.x;dz=target.z-player.position.z;remaining=Math.hypot(dx,dz);}const length=Math.hypot(dx,dz);moving=length>.001;if(moving){const step=Math.min(dt*(keys.has('Shift')?5:1.95),remaining);player.position.x=THREE.MathUtils.clamp(player.position.x+dx/length*step,1,613);player.position.z=THREE.MathUtils.clamp(player.position.z+dz/length*step,1,613);player.rotation.y=Math.atan2(-dx,-dz);if(remaining<=step+.005){target=null;destination.visible=false;}}
+function render(now){const oldX=player.position.x,oldZ=player.position.z;const dt=last?Math.min((now-last)/1000,.05):0;last=now;const right=Number(keys.has('d')||keys.has('ArrowRight'))-Number(keys.has('a')||keys.has('ArrowLeft')),forward=Number(keys.has('w')||keys.has('ArrowUp'))-Number(keys.has('s')||keys.has('ArrowDown'));let dx=right*Math.cos(yaw)-forward*Math.sin(yaw),dz=-right*Math.sin(yaw)-forward*Math.cos(yaw),remaining=Infinity;if(target){dx=target.x-player.position.x;dz=target.z-player.position.z;remaining=Math.hypot(dx,dz);}const length=Math.hypot(dx,dz);moving=length>.001;if(moving){const step=Math.min(dt*(keys.has('Shift')?5:1.95),remaining);walls.move(player.position,dx/length*step,dz/length*step);player.rotation.y=Math.atan2(-dx,-dz);if(remaining<=step+.005){target=null;destination.visible=false;}}
 moving=oldX!==player.position.x||oldZ!==player.position.z;
-if(remaining<=.001){target=null;destination.visible=false;}
+if(!moving||remaining<=.001){target=null;destination.visible=false;}
 animateActor(dt,moving?(keys.has('Shift')?'m003.anm':'m002.anm'):'m001.anm');
 player.position.y=elevation(player.position.x,player.position.z);pin.style.left=player.position.x/6.144+"%";pin.style.top=player.position.z/6.144+"%";const focus=player.position.clone().add(new THREE.Vector3(0,1.12,0));camera.position.copy(focus).add(new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch)*distance,Math.sin(pitch)*distance,Math.cos(yaw)*Math.cos(pitch)*distance));camera.lookAt(focus);sun.position.set(player.position.x-7,player.position.y+14,player.position.z+8);sun.target.position.copy(player.position);document.querySelector('#position').textContent=`X ${player.position.x.toFixed(1)} · Z ${player.position.z.toFixed(1)}`;document.querySelector('#state').textContent=moving?(keys.has('Shift')?'跑步':'行走'):'待機';document.querySelector('#heading').textContent=['北','東','南','西'][((Math.round(yaw/(Math.PI/2))%4)+4)%4];renderer.render(scene,camera);requestAnimationFrame(render);}
 reset();requestAnimationFrame(render);

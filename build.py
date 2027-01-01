@@ -52,4 +52,6 @@ for mat,parts in groups.items():
  assert np.isfinite(vs).all()
  data['groups'].append([n,url(im) if im else '',enc(vs.tobytes())])
 print(len(groups),o,sum(len(x) for parts in groups.values() for x in parts)//3)
+from objects import extras
+extras(get,tex,url,enc,data,idx)
 (p/'world.js').write_text('const world='+json.dumps(data))

@@ -1,0 +1,9 @@
+*
+!.gitignore
+!game.js
+!index.html
+!style.css
+!build.py
+!README.md
+!collision.js
+!test.cjs

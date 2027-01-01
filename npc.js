@@ -1,9 +1,13 @@
+if(typeof npcData!=='undefined'&&!npcData.actors.some(a=>a.id===250)){
+ const donor=npcData.actors.find(a=>a.id===79)||npcData.actors[0];
+ npcData.actors.push({name:'香香',id:250,kind:22,x:103.2,z:115.2,yaw:315,scale:donor.scale,ref:donor.ref,text:['後生可畏。去成衣舖探訪袁裁縫，記得帶一件土布頭飾。']});
+}
 function createNPCs(){
  const meshes=[],people=[],menu=document.querySelector('#people');
  for(const actor of [...npcData.actors,...spawns]){
-  if(actor.monster)actor.name=beasts[actor.kind].name;
+  if(actor.monster)actor.name=(beasts[actor.kind]||{}).name||('任務怪 '+actor.kind);
   const {x,z,name,scale,yaw,ref}=actor;
-  const data=actor.monster?beasts[actor.kind]:npcData.models[ref],group=new THREE.Group();
+  const data=actor.monster?(beasts[actor.kind]||beasts[1]):npcData.models[ref],group=new THREE.Group();
   group.position.set(x,elevation(x,z),z);
   group.rotation.y=-yaw*Math.PI/180;
   group.scale.setScalar(.012*scale);
@@ -16,8 +20,9 @@ function createNPCs(){
   });
   let height=0;
   actor.group=group;
-  if(actor.monster){
+  if(actor.monster&&!data._framesReady){
    for(const clip of Object.values(data.actions))clip.frames=clip.frames.map(floats);
+   data._framesReady=true;
   }
   for(const [index,part] of data.parts.entries()){
    const g=new THREE.BufferGeometry(),indices=[],frames=actor.monster?data.actions.idle.frames[index]:floats(part.frames);
@@ -56,12 +61,12 @@ function createNPCs(){
     const hp=health(wallet.state,actor,Date.now());
     actor.option.disabled=!hp;
     const age=now-actor.since;
-    group.visible=!!hp||actor.motion==='die'&&age<1500;
+    group.visible=(!actor.questRegen||actor.regenOn)&&(!!hp||actor.motion==='die'&&age<1500);
     if(!group.visible){label.hidden=true;continue;}
     const action=!hp?'die':actor.motion==='hurt'&&age<250?'hurt':enemy===actor?'attack':'idle';
     clip=data.actions[action];
     clock=action==='idle'?now:action==='attack'?elapsed*1000:age;
-    label.textContent=actor.name+'  '+hp+'/'+data.hp;
+    label.textContent=actor.name+'  '+hp+'/'+(data.hp||beastOf(actor).hp);
    }
    const d=group.position.distanceTo(player.position);
    const p=top.clone().project(camera);

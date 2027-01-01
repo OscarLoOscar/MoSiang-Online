@@ -54,6 +54,7 @@
     player.position.x = p.x; player.position.z = p.z; player.position.y = (typeof elevation === 'function' ? elevation(p.x, p.z) : 0);
     toast('已傳送到傳送點 #' + p.id + ' → ' + p.to + '（地圖 #' + p.toId + '）');
     log('傳送點 #' + p.id + '：目的地 ' + p.to + '（地圖 #' + p.toId + '）— 離線版本只載入咗蘭州 map 17');
+    try { if (window.MQuests && MQuests.onMapChange) MQuests.onMapChange(p.toId); } catch (e) {}
     return true;
   }
   function near() {

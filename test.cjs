@@ -122,7 +122,7 @@ assert.deepEqual(inventory(catalog,storage).state,hero.state);
 const {beasts,spawns,exchange,health}=Function(fs.readFileSync('monster-data.js','utf8')+';'+fs.readFileSync('combat.js','utf8')+';return {beasts,spawns,exchange,health}')();
 for(const mob of spawns){
  assert(plan(spawn,mob).length,'unreachable '+mob.kind);
- const spec=beasts[mob.kind];
+ const spec=beasts[mob.kind]||beasts[1];
  for(const clip of Object.values(spec.actions)){
   clip.frames.forEach((f,i)=>assert.equal(Buffer.from(f,'base64').length,clip.length*6*spec.parts[i].uv.length));
  }
@@ -143,3 +143,53 @@ next.hp=1;
 exchange(next,mob,attr,31002,()=>0);
 assert.equal(next.hp,0);
 assert.equal(exchange(next,mob,attr,31003),null);
+
+// Quest engine: #24 uses *ENDOTHERSUB / *STARTSUB; MAPCHANGE + REGENMONSTER hooks.
+{
+ const store={};
+ const localStorage={getItem:k=>store[k]??null,setItem:(k,v)=>{store[k]=String(v)}};
+ const bag={};
+ const wallet={
+  state:{silver:50000,bag,gear:{},hp:800,mp:300,xp:0,encounters:{}},
+  commit(next){this.state=next;return ''},
+  stats(){return {hp:800}}
+ };
+ const listeners={};
+ global.window=global;
+ global.document={
+  getElementById:()=>null,
+  querySelector:()=>({appendChild(){}}),
+  createElement:()=>({style:{},classList:{add(){},remove(){}},appendChild(){}}),
+  dispatchEvent(){},
+  addEventListener(){}
+ };
+ global.localStorage=localStorage;
+ global.wallet=wallet;
+ global.CustomEvent=function(name,init){this.type=name;this.detail=init&&init.detail};
+ global.spawns=spawns;
+ global.structuredClone=structuredClone;
+ Function(fs.readFileSync('moxiang-quests.js','utf8'))();
+ Function(fs.readFileSync('quests.js','utf8'))();
+ assert(MQuests.accept(24,{silent:true}));
+ MQuests.onTalk(250);
+ assert.equal(MQuests.state.active[24].sub,1);
+ assert.equal(MQuests.state.active[24].items[146],1);
+ MQuests.onTalk(72);
+ assert.equal(MQuests.state.active[24].sub,1,'TAKEITEM 25000 must block without the hat');
+ wallet.state.bag[25000]=1;
+ MQuests.onTalk(72);
+ assert.equal(MQuests.statusOf(24),'done');
+ assert.equal(wallet.state.bag[25000],undefined);
+ assert.equal(MQuests.state.active[27].sub,1);
+ assert.equal(MQuests.state.active[27].items[146],1);
+ const regen=spawns.find(s=>s.questRegen===1);
+ assert(regen&&!regen.regenOn);
+ MQuests.onMapChange(72);
+ assert.equal(MQuests.state.mapId,72);
+ const q23=MoxiangQuests.get(23);
+ assert(q23.subquests.some(s=>(s.triggers||[]).some(t=>(t.conditions||[]).some(c=>c.cmd==='@MAPCHANGE'))));
+ const q30=MoxiangQuests.get(30);
+ assert(q30.subquests.some(s=>(s.triggers||[]).some(t=>(t.actions||[]).some(a=>a.cmd==='*REGENMONSTER'))));
+ regen.regenOn=true;
+ assert.equal(health({encounters:{}},regen,1), (beasts[regen.kind]||beasts[1]).hp);
+}

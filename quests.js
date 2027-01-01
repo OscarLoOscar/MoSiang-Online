@@ -1,9 +1,10 @@
 /* 可遊玩任務引擎（questscript DSL 驅動）：
    - 數據：MoxiangQuests（238 任務／1,460 子任務／2,199 triggers）
    - 事件：greet() 對話、exchange()／skills.js 擊殺、使用道具
-   - 動作：@TALKTONPC / @HUNT / @HUNTALL / @COUNT / @USEITEM；*STARTSUB / *TAKEQUESTITEM /
-     *GIVEQUESTITEM / *ADDCOUNT / *TAKEMONEY / *TAKEEXP / *TAKESEXP / *ENDQUEST
-   - 例：任務 #1「收集蘭州城外石珠」：接取 → 搵老鐵匠(71) → 打怪儲 10 粒石珠(121) → 返去交任拎 7000 兩＋60 經驗
+   - 動作：@TALKTONPC / @HUNT / @HUNTALL / @COUNT / @USEITEM / @MAPCHANGE；*STARTSUB / *TAKEQUESTITEM /
+     *TAKEITEM / *GIVEQUESTITEM / *ADDCOUNT / *TAKEMONEY / *TAKEEXP / *TAKESEXP / *ENDQUEST /
+     *ENDOTHERSUB / *REGENMONSTER / *MAPCHANGE
+   - 例：任務 #1「收集蘭州城外石珠」；任務 #24「為江湖新手準備的旅行之一」用 *ENDOTHERSUB 接去任務 #27
    狀態存 localStorage['mh.questState.v1']；獎勵經 wallet.commit 寫入。 */
 (function () {
   'use strict';
@@ -15,6 +16,7 @@
   try {
     var raw = localStorage.getItem(KEY);
     if (raw) { var s = JSON.parse(raw); if (s && s.active && s.completed) state = s; }
+    if (state.mapId == null) state.mapId = 17;
   } catch (e) {}
   function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
   function toast(msg) {
@@ -60,7 +62,10 @@
       case '@HUNTALL': return evt.type === 'kill';
       case '@USEITEM': return evt.type === 'use' && String(evt.itemId) === String(a[0]);
       case '@DIE': return evt.type === 'die';
-      case '@MAPCHANGE': return evt.type === 'mapchange';
+      case '@MAPCHANGE':
+        if (evt.type !== 'mapchange') return false;
+        var want = a[1] != null ? a[1] : a[0];
+        return String(want) === '0' || String(want) === String(evt.mapId);
       case '@GAMEENTER': return evt.type === 'gameenter';
       case '@COUNT': return false; // 由 checkCounts 處理
       default: return false;
@@ -75,26 +80,68 @@
   }
 
   var pending = { silver: 0, xp: 0 };
+  var pendingMap = 0;
+
+  function bagCount(id) {
+    try { return Number((wallet.state.bag || {})[id] || 0); } catch (e) { return 0; }
+  }
+  function takeBag(id, cnt) {
+    if (bagCount(id) < cnt) return false;
+    var next = structuredClone(wallet.state);
+    next.bag[id] = (next.bag[id] || 0) - cnt;
+    if (!next.bag[id]) delete next.bag[id];
+    return !wallet.commit(next);
+  }
+  function triggerReady(tr, st) {
+    var acts = tr.actions || [];
+    for (var i = 0; i < acts.length; i++) {
+      var act = acts[i], a = act.args || [];
+      var id = String(a[0] || ''), need = Number(a[1] || 1);
+      if (act.cmd === '*TAKEITEM' && bagCount(id) < need) return false;
+      if ((act.cmd === '*GIVEQUESTITEM' || act.cmd === '*GIVEITEM') && (st.items[id] || 0) < need) return false;
+    }
+    return true;
+  }
+  function startSub(qid, sub, carried) {
+    qid = Number(qid); sub = Number(sub);
+    if (state.completed[qid]) return false;
+    if (!state.active[qid]) state.active[qid] = { id: qid, sub: sub, counters: {}, items: {}, fired: [] };
+    else state.active[qid].sub = sub;
+    if (carried) {
+      var dst = state.active[qid].items;
+      Object.keys(carried).forEach(function (k) { dst[k] = Math.max(dst[k] || 0, carried[k] || 0); });
+    }
+    return true;
+  }
 
   function execAction(qid, st, act) {
     var a = (act.args || []).map(String);
     switch (act.cmd) {
       case '*STARTSUB':
-        if (a.length >= 2 && Number(a[0]) === Number(qid)) { st.sub = Number(a[1]); return true; }
-        return false;
-      case '*ENDSUB': return false;
+        if (a.length < 2) return false;
+        if (Number(a[0]) === Number(qid) && state.active[qid]) { st.sub = Number(a[1]); return true; }
+        return startSub(a[0], a[1], st && st.items);
+      case '*ENDSUB': return true;
       case '*ENDQUEST':
         state.completed[qid] = true; delete state.active[qid];
         var q = Q.get(qid);
         toast('完成任務 #' + qid + '：' + (q && q.subquests[0] ? q.subquests[0].title : ''));
         log('完成任務 #' + qid + '！');
-        return 'end';
+        return true;
+      case '*ENDOTHERSUB':
+        state.endedSubs = state.endedSubs || {};
+        state.endedSubs[String(a[0]) + ':' + String(a[1] || 0)] = true;
+        return true;
       case '*GIVEQUESTITEM':
       case '*GIVEITEM':
         if (a[0]) st.items[a[0]] = Math.max(0, (st.items[a[0]] || 0) - Number(a[1] || 1));
         return true;
+      case '*TAKEITEM': {
+        var tid = a[0], tcnt = Number(a[1] || 1), tprob = a[2] != null ? Number(a[2]) : 10000;
+        if (tprob > 0 && tprob < 10000 && Math.random() * 10000 >= tprob) return false;
+        return takeBag(tid, tcnt);
+      }
       case '*TAKEQUESTITEM':
-      case '*TAKEITEM':
       case '*RANDOMTAKEITEM': {
         var id = a[0], cnt = Number(a[1] || 1), prob = a[2] != null ? Number(a[2]) : 10000;
         if (prob > 0 && prob < 10000 && Math.random() * 10000 >= prob) return false;
@@ -111,8 +158,26 @@
       case '*TAKEEXP':
       case '*TAKESEXP':
         pending.xp += Number(a[0] || 0); return Number(a[0] || 0) !== 0;
+      case '*REGENMONSTER': {
+        var rid = Number(a[0]);
+        if (typeof spawns !== 'undefined') {
+          spawns.forEach(function (m) {
+            if (m.questRegen === rid) {
+              m.regenOn = true;
+              try { if (wallet.state.encounters) delete wallet.state.encounters[m.id]; } catch (e) {}
+            }
+          });
+        }
+        toast('任務刷怪 #' + rid);
+        return true;
+      }
+      case '*MAPCHANGE':
+        pendingMap = Number(a[1] != null ? a[1] : a[0]);
+        state.mapId = pendingMap;
+        toast('傳送到地圖 #' + pendingMap + '（仍留在蘭州場景）');
+        return true;
       default:
-        return false; // *MAPCHANGE / *REGENMONSTER / *ENDOTHERSUB / *ADDCOUNTLEVELGAP … 未實作
+        return false;
     }
   }
 
@@ -134,6 +199,7 @@
           if (!conds.length) continue;
           if (conds.some(function (c) { return c.cmd === '@COUNT'; })) continue;
           if (!conds.every(function (c) { return condMatch(c, evt); })) continue;
+          if (!triggerReady(tr, st)) continue;
           var repeatable = conds.every(function (c) { return c.cmd === '@HUNT' || c.cmd === '@HUNTALL'; });
           if (!repeatable) st.fired.push(key);
           for (var j = 0; j < (tr.actions || []).length; j++) {
@@ -155,6 +221,7 @@
         var cc = (tr2.conditions || []).filter(function (c) { return c.cmd === '@COUNT'; });
         if (!cc.length) continue;
         if (!cc.every(function (c) { return countSatisfied(st2, c); })) continue;
+        if (!triggerReady(tr2, st2)) continue;
         st2.fired.push(key2);
         for (var m = 0; m < (tr2.actions || []).length; m++) {
           var r2 = execAction(qid, st2, tr2.actions[m]);
@@ -187,6 +254,11 @@
   function process(evt) {
     var ids = Object.keys(state.active);
     for (var i = 0; i < ids.length; i++) runQuest(Number(ids[i]), evt);
+    if (pendingMap) {
+      var mid = pendingMap; pendingMap = 0;
+      ids = Object.keys(state.active);
+      for (var j = 0; j < ids.length; j++) runQuest(Number(ids[j]), { type: 'mapchange', mapId: mid });
+    }
     flushRewards();
     save(); notify();
   }
@@ -194,6 +266,7 @@
   function onKill(kind) { process({ type: 'kill', kind: Number(kind) }); }
   function onUse(itemId) { process({ type: 'use', itemId: Number(itemId) }); }
   function onDie() { process({ type: 'die' }); }
+  function onMapChange(mapId) { state.mapId = Number(mapId); process({ type: 'mapchange', mapId: Number(mapId) }); }
 
   // ---------- 追蹤資料（畀 HUD 用） ----------
   function trackerOf(id) {
@@ -209,6 +282,9 @@
       else if (st.sub === 1) npcHint = '去搵「老鐵匠-鐵匠」對話（蘭州城左邊，地圖金點「商」）';
       else if (st.sub === 2) npcHint = '去打東門外怪物（小呆呆／食人花／雙雙／大蝸牛／大呆呆）收集石珠';
       else if (st.sub === 3) npcHint = '返去搵「老鐵匠-鐵匠」交任務領獎';
+    } else if (Number(id) === 24) {
+      if (st.sub === 0) npcHint = '去搵「香香」對話（蘭州城）';
+      else if (st.sub === 1) npcHint = '向袁裁縫買土布頭飾(25000)，再同佢對話交付';
     }
     return {
       id: q.id,
@@ -255,7 +331,7 @@
   }
 
   window.MQuests = {
-    accept: accept, abandon: abandon, onTalk: onTalk, onKill: onKill, onUse: onUse, onDie: onDie,
+    accept: accept, abandon: abandon, onTalk: onTalk, onKill: onKill, onUse: onUse, onDie: onDie, onMapChange: onMapChange,
     tracker: currentTracker, trackerOf: trackerOf, statusOf: statusOf, setTracked: setTracked,
     state: state, notify: notify
   };

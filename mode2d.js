@@ -26,7 +26,7 @@
   function worldToBg(wx, wz) { return { x: MAP.cx + (wx - MAP.wx0) * MAP.sx, y: MAP.cy + (wz - MAP.wz0) * MAP.sz }; }
   function bgToWorld(bx, by) { return { x: MAP.wx0 + (bx - MAP.cx) / MAP.sx, z: MAP.wz0 + (by - MAP.cy) / MAP.sz }; }
 
-  var active = false, raf = 0, hover = null, zoom = 2.2;
+  var active = false, raf = 0, hover = null, zoom = 2.6;
   var W = 800, H = 500, DPR = 1;
   var skinIdx = 0, bgIdx = 0;
   try { skinIdx = Math.max(0, Number(localStorage.getItem('mh.2dSkin')) || 0); } catch (e) {}
@@ -48,9 +48,8 @@
   }
   // 蘭州 NPC（actor.id）→ ART2D.npcs index（部分用同角色類型替代 sprite）
   var NPC_ART = { 71: 0, 72: 2, 73: 5, 74: 4, 75: 1, 77: 9, 79: 3, 81: 10, 235: 14, 251: 12, 270: 11 };
-  // 唔用 gpt_2D_picture 手繪圖：2D 模式改用原版 mini.png 地圖＋原本標記（NPC 金點／怪物紅點／玩家頭像標記）
+  // 背景用原版 mini.png；角色／NPC／怪物用 generated_2D_mode_art sprites
   bgImgs = [load('mini.png')];
-  skinImgs = []; monImgs = []; npcImgs = [];
   var LZ_BG = 0;
   if (ART && ART.backgrounds) { var bi = ART.backgrounds.findIndex(function (b) { return b.name === '蘭州'; }); if (bi >= 0) LZ_BG = bi; }
   bgIdx = 0;
@@ -62,13 +61,23 @@
     DPR = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
   }
+  function cam() {
+    var bg = bgImgs[bgIdx];
+    var nw = ready(bg) ? bg.naturalWidth : 512, nh = ready(bg) ? bg.naturalHeight : 512;
+    var bw = nw * zoom, bh = nh * zoom;
+    var pb = worldToBg(player.position.x, player.position.z);
+    var ox = W / 2 - pb.x * zoom, oy = H / 2 - pb.y * zoom;
+    if (bw <= W) ox = (W - bw) / 2; else ox = Math.max(W - bw, Math.min(0, ox));
+    if (bh <= H) oy = (H - bh) / 2; else oy = Math.max(H - bh, Math.min(0, oy));
+    return { ox: ox, oy: oy, bw: bw, bh: bh };
+  }
   function w2s(wx, wz) {
-    var bg = worldToBg(wx, wz), pb = worldToBg(player.position.x, player.position.z);
-    return [W / 2 + (bg.x - pb.x) * zoom, H / 2 + (bg.y - pb.y) * zoom];
+    var c = cam(), bg = worldToBg(wx, wz);
+    return [c.ox + bg.x * zoom, c.oy + bg.y * zoom];
   }
   function s2w(sx, sy) {
-    var pb = worldToBg(player.position.x, player.position.z);
-    return bgToWorld(pb.x + (sx - W / 2) / zoom, pb.y + (sy - H / 2) / zoom);
+    var c = cam();
+    return bgToWorld((sx - c.ox) / zoom, (sy - c.oy) / zoom);
   }
   function actorList() {
     var seen = new Map();
@@ -88,7 +97,7 @@
   }
   function spriteBox(a) {
     var p = w2s(a.x, a.z);
-    var h = (a.monster ? 60 : 90) * zoom;
+    var zs = zoom / 2.6; var h = (a.monster ? 46 : 62) * zs;
     var src = a.monster ? monImgs[a.kind - 1] : (NPC_ART[a.id] != null ? npcImgs[NPC_ART[a.id]] : null);
     var w = (ready(src) ? h * src.naturalWidth / src.naturalHeight : h * 0.6);
     return { x: p[0], y: p[1], w: w, h: h, img: src };
@@ -149,13 +158,13 @@
   function draw() {
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    var pb = worldToBg(player.position.x, player.position.z);
+    var c0 = cam();
     // --- 背景圖 ---
     var bg = bgImgs[bgIdx];
-    var x0 = W / 2 - pb.x * zoom, y0 = H / 2 - pb.y * zoom;
+    var x0 = c0.ox, y0 = c0.oy;
     if (ready(bg)) {
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(bg, x0, y0, bg.naturalWidth * zoom, bg.naturalHeight * zoom);
+      ctx.drawImage(bg, x0, y0, c0.bw, c0.bh);
     } else {
       ctx.fillStyle = '#2a2318'; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = '#a6967e'; ctx.font = '14px sans-serif'; ctx.textAlign = 'center';
@@ -247,7 +256,7 @@
       var d = draws[di];
       if (d.kind === 'player') {
         var skin = skinImgs[skinIdx];
-        var ph = 104 * zoom;
+        var zs = zoom / 2.6; var ph = 76 * zs;
         var flip = Math.sin(player.rotation.y || 0) > 0.35;
         drawSprite(skin, d.x, d.y, ph, { flip: flip, color: '#4a8fd8' });
         if (sk) {
@@ -316,7 +325,7 @@
   stage.appendChild(bar);
   function refreshBar() {
     var sb = bar.querySelector('[data-2d="skin"]'), bb = bar.querySelector('[data-2d="bg"]');
-    if (sb) sb.textContent = '原版 2D';
+    if (sb) sb.textContent = '造型：' + (ART && ART.characters[skinIdx] ? ART.characters[skinIdx].variant.split('・').pop() : '藍衣');
     if (bb) bb.textContent = '地圖：蘭州（原版 mini.png）';
   }
   function toast(msg) {

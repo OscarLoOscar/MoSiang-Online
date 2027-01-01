@@ -64,6 +64,8 @@ function openShop(actor){
    label.textContent=name+(buy?'':' × '+counts[id]);
    const sub=document.createElement('small');
    sub.textContent=(slot||'補給')+' · '+effect(item)+(!buy&&worn?' · 已裝備':'');
+   const desc=window.MoxiangData&&MoxiangData.item(id)?MoxiangData.item(id).d:'';
+   if(desc){const ds=document.createElement('small');ds.className='desc';ds.textContent=desc;label.append(ds)}
    label.append(sub);line.append(img,label);
    function button(op,title){
     const b=document.createElement('button');b.textContent=title;

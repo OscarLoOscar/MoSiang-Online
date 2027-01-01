@@ -54,6 +54,26 @@ li{margin:2px 0}
   <div id="overall" class="card">正在執行即時檢查…</div>
   <div class="cards" id="cards"></div>
 
+  <h2>新手指南：點睇自己有什麼 item？點買賣？<small>打開 index.html 就會見到墨香風格 HUD</small></h2>
+  <div class="two">
+    <div class="box"><h3>一分鐘上手</h3>
+      <ol style="margin:6px 0 0;padding-left:20px;line-height:1.9;font-size:13px">
+        <li><b>自己有什麼 item</b>：按右上「<b>包</b>」圓圈或鍵盤 <span class="code">B</span> → 開「背包」。入面列出裝備中物品、背包每件物品（圖示、數量、部位、加成、<b>原版中文說明</b>），可以即場 裝備／卸下／服用／出售。新角色背包係空嘅，銀兩 50,000。</li>
+        <li><b>買嘢</b>：按右側高亮「<b>商城</b>」（或 <span class="code">M</span>）→ 揀 4 間店（老鐵匠武器／袁裁縫衫鞋頭飾／袁大娘首飾／許善人藥品）→ 睇圖示、買價、賣價、原版說明 → 按「買入」。亦可行近 NPC 按「交易」。</li>
+        <li><b>賣嘢</b>：商城 →「賣出（自己背包）」tab → 按「出售」；或者裝備中嘅嘢要先卸下。</li>
+        <li><b>用藥</b>：背包按「服用」或右下「藥」圓圈（會自動揀 HP／MP 藥）。</li>
+        <li><b>任務</b>：左側任務追蹤預設顯示任務 #1「收集兰州城外石珠」4 個子任務；按 <span class="code">J</span> 或「任務」可搜尋全部 238 個任務並「追蹤」。</li>
+        <li><b>打怪拎嘢</b>：東門外有 5 隻怪物（小呆呆…），行近或左鍵點佢自動攻擊，殺死會執到 肉包(8000)／蘭花(8007) 同銀兩。</li>
+      </ol>
+    </div>
+    <div class="box"><h3>HUD（對照原版手遊截圖）</h3>
+      <table id="hudTable"><thead><tr><th>原版截圖元素</th><th>本 app</th></tr></thead><tbody></tbody></table>
+    </div>
+  </div>
+
+  <h2>商店目錄（4 間店、24 件貨）<small>由 items-data.js 同 itemlist 原版中文說明合併</small></h2>
+  <div class="box" id="merchants" style="font-size:13px"></div>
+
   <h2>即時自我檢查 <small>實際載入本資料夾嘅 JS 資料並驗證數量／查詢，非只讀數字</small></h2>
   <table id="checks"><thead><tr><th style="width:36px">#</th><th>檢查項目</th><th style="width:70px">結果</th><th>實測</th></tr></thead><tbody></tbody></table>
 
@@ -179,6 +199,30 @@ li{margin:2px 0}
     '<li>本合併已<b>直接套用</b>到 <span class="code">outputs/lanzhou</span>：只新增資料／接入檔＋<span class="code">index.html</span> 加 CSS link同 6 個 script 標籤；原有玩法程式（game.js／npc.js／shop.js／combat.js 等）冇改動。同內容嘅快照備份喺 <span class="code">outputs/MoSiang-Online-merged</span></li>'+
     '</ul>';
 
+  // ---- 新手指南：HUD + 商店目錄 ----
+  const hudRows=[
+    ['左上：頭像、戰鬥力、HP／MP 條、Lv、和平／VIP／BUFF','✅ 戰鬥力＝HP×0.2＋MP×0.1＋攻＋防×2＋力＋敏＋體；HP/MP 條即時跟 wallet.state'],
+    ['左側：任務／組隊 tab＋任務追蹤','✅ 任務 tab 顯示任務 #1 4 個子任務＋說明，可點選；組隊 tab 顯示未開放'],
+    ['右上：商城（紅箭嘴）','✅ 高亮「商」按鈕＋紅箭嘴動畫 → 開商城 dialog'],
+    ['右側功能圓圈','✅ 背包／任務／武功／世界／貼圖／進度'],
+    ['右下：技能輪盤','✅ 攻／藥／技／包 4 個圓掣（普攻＝左鍵點怪、藥＝服藥、技＝武功一覽）'],
+    ['左下：虛擬搖桿','✅ 原方向鍵改成圓形搖桿（鍵盤 WASD／方向鍵都得）'],
+    ['商城買賣、背包、裝備','✅ 4 店買入＋賣出 tab；背包可裝備／卸下／服用／出售；全部自動存檔 localStorage'],
+    ['原版物品中文說明','✅ 商城、背包、NPC 交易對話框都顯示 MoxiangData 原版說明']
+  ];
+  $('hudTable').querySelector('tbody').innerHTML=hudRows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('');
+  if(MF.catalog){
+    const groups={};
+    for(const it of MF.catalog){(groups[it.merchantName]=groups[it.merchantName]||[]).push(it)}
+    $('merchants').innerHTML=Object.entries(groups).map(([m,list])=>
+      '<h3 style="color:var(--gold);font-size:14px;margin:10px 0 4px">'+esc(m)+'</h3>'+
+      '<table><thead><tr><th>ID</th><th>物品</th><th>部位</th><th>買價</th><th>賣價</th><th>效果</th><th>原版說明</th></tr></thead><tbody>'+
+      list.map(it=>'<tr><td>'+it.id+'</td><td>'+esc(it.name)+'</td><td>'+esc(it.slot||'補給')+'</td><td>'+it.buy+' 兩</td><td>'+it.sell+' 兩</td><td>'+esc(it.effect)+'</td><td class="muted">'+esc(it.desc)+'</td></tr>').join('')+
+      '</tbody></table>'
+    ).join('');
+  }
+  // gaps: add HUD scope note
+  $('gaps').innerHTML+='<ul style="margin-top:8px"><li><b>HUD 限制</b>：技能輪盤只開武功一覽／服藥，未真正施放 30 門武功招式（3D 層只有 m_gum_02 攻擊動畫）；組隊未做；商城係離線示範可直接買，原 NPC 交易流程仍保留；戰鬥力公式係離線定義。</li></ul>';
   renderChecks();
 })();
 </script>

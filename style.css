@@ -26,3 +26,4 @@
 .beast{color:#ffb799;border-color:#ac6456;background:#321d19e8}
 #battle{font-size:13px;color:#f5cd91}
 #fallen{background:#182b27;border:1px solid var(--gold);color:var(--paper);padding:28px}
+#shop small.desc{color:#8fa398;font-size:11px;margin-top:2px;white-space:normal}

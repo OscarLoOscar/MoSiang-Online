@@ -94,7 +94,9 @@ function animateActor(dt,next){
  frame=(frame+dt*clip.fps)%(clip.length-1);
  const index=Math.floor(frame),t=frame-index;
  for(const mesh of originalMeshes){
-  const attr=mesh.geometry.attributes.position,arr=attr.array,n=arr.length,data=clip.parts[mesh.name];
+  const data=clip.parts[mesh.name];
+  if(!data)continue; // 裝備部件（武器／衣服／鞋／頭飾）冇烘焙入招式 clip：保持原本姿勢，避免出技時拋錯令 render loop 停擺（畫面 hold 住）
+  const attr=mesh.geometry.attributes.position,arr=attr.array,n=arr.length;
   for(let i=0;i<n;i++){
    const j=index*n+i;
    arr[i]=mesh.previous[i]*(1-blend)+blend*(data[j]*(1-t)+data[j+n]*t);

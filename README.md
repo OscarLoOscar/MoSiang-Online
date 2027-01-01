@@ -1,29 +1,85 @@
-# MoSiang Online
+# MoSiang-Online（墨香 · 蘭州 3D／2D 離線漫遊）
 
-Local Three.js viewer for map 17. Source only. Game assets and vendor runtime excluded. To run, supply the original offline prototype assets/ and vendor/ directories, mini.png, npc-data.js and world.js alongside index.html. build.py rebuilds world.js using a local Map.pak and ../moxiang-format-research/map-index.json with NumPy and Pillow.
+本機離線版，由原客戶端資料解碼重建：Three.js 3D 蘭州（map 17）＋可切換 Canvas 2D 俯視模式，共用同一套玩家、碰撞、戰鬥、錢包、任務、HUD。
 
-The build also requires ~/Downloads/客户端/resource/map/17.ttb. The 1024² little-endian uint16 grid begins at byte 8. We treat 1 as blocked and overlay steep STM triangles near ground level. Movement checks a 0.5-unit footprint in steps of at most 0.08 units, sliding along free axes. Run `node test.cjs` with a rebuilt world.js to check gate traversal and wall blocking.
+> 原始碼在 Git；generated 大檔（`world.js`、`npc-data.js`、`items-data.js`、`monster-data.js`、`strike-data.js`、`skill-clips.js`、`skill-fx.js`、`audio/`、`npc-dialogue.js`、`assets/`、`vendor/`、`mini.png`、`textures-png` symlink）只留本機，clone 後請執行 `./build_all.sh` 重建（見下）。
 
-All 137 GX_OBJECT placements are rendered as static meshes. Effect animation, original lighting, and exact material mapping remain incomplete.
+## 快速開始
+用 Chrome 直接開 `index.html`（毋須 server／連線）。其他頁：
+- `progress.html` — 合併進度檢查（即時 10 項自我檢查＋新手指南＋商店目錄＋HUD 對照）
+- `textures.html` — 7,378 張 PAK 貼圖 PNG 瀏覽
+- `demo.html` — 完整資料瀏覽器（物品／武功／世界／特效／任務）
 
-Left-click the scene to walk. Shift speeds up travel. Direction keys, a new destination, reset or minimap teleport interrupt the current route. A* searches eight neighbours on a 0.5-unit grid in frame batches. Straight shortcuts check every crossed 0.1-unit mask cell with the same footprint as manual movement. Blocked or disconnected goals display 無法到達. Narrow openings can be missed by the search grid. Routes use walkability and distance without street labels or road weighting.
+## 功能
+- **3D／2D 切換**：header「切換 2D／3D」。2D 用 Canvas 2D 畫 `mini.png` 蘭州地圖、玩家頭像、NPC、怪物 HP、傳送點；同 3D 共用 `player`＋`walls`＋`routeTo` A*，**唔會穿牆**。
+- **墨香風格 HUD**：頭像、戰鬥力、HP／MP／EXP 條、Lv、和平／VIP／BUFF、銀兩；左側任務追蹤（任務／組隊）；右側功能圈（商城、背包、任務、武功、世界、貼圖、進度）；右下技能輪盤（攻／藥／技／包）；左下搖桿。
+- **背包／商城**：24 件店貨（老鐵匠武器／袁裁縫衣鞋頭飾／袁大娘首飾／許善人藥品）附圖示、買賣價、效果、原版中文說明；裝備／卸下／服用／出售，存 localStorage。商城買賣要行近商人（有「前往（自動行近）」）；NPC 交易流程保留。
+- **技能施放＋武功展示**：6 流派 × 5 門（基礎＋真共 60 招）原版名稱／說明／`.beff`；快捷欄 1–5；威力倍率用 `skilllist` c70–c81 12 層表（×0.6 校準）、內力用 c43–c54；真技要基礎招式 12 層領悟；演武場修練 100 兩 +1 層；3D 播原版 ANM 動作（`M_gum_01..04`／`M_kwon_01..04`，`motions.py` 烘）；施放播原版 wav（`audio/`，22 個）；2D 有衝刺＋旋轉刀光。
+- **任務**：questscript DSL 引擎，自動接任務 #1「收集兰州城外石珠」：無情(77)→老鐵匠(71)→打怪 75% 掉石珠×10→交任 +7000 兩＋60 經驗；任務日誌可接取／追蹤。
+- **NPC 原版分支對話**：11 個蘭州 NPC、324 頁（`npc_script`＋`npc_msg`＋`npc_hypertext`）；交易鍵開商店、任務目錄開任務日誌；另有【交易】【演武場】【武功一覽】【任務日誌】快捷選項。
+- **傳送點**：蘭州 32 個 mapchange 傳送點（3D 光圈光柱／2D 菱形）；「世界」頁「傳送到此」。
+- **等級／經驗**：`characterexppoint` 頭 60 級表；升級提示。
+- **資料庫 overlay**：nav「資料庫」→ 世界 92 地圖／251 傳送點／356 NPC／583 怪物、任務 238／1,460 子任務、物品 18,157、武功、特效 2,985 `.beff`、貼圖。
 
-## Lanzhou NPCs
+## 操作
+- `W A S D`／方向鍵／左搖桿移動；`Shift` 快跑
+- 左鍵點地面自動尋路（A*）；點 NPC 對話；點怪物攻擊
+- 右鍵拖曳轉鏡頭；滾輪縮放（2D 亦可）
+- `B` 背包、`M` 商城、`J` 任務日誌、`1`–`5` 技能、`Esc` 取消／關閉
 
-Click a character, nameplate or entry in 尋找人物. The player follows A* until within 1.85 units with a clear approach. Move manually or press Escape to cancel. The dialogue shows the first two message entries from each NPC script. Quest logic is outside this demo.
+## 由原始資料重建（Setup）
+需求：macOS／Linux、Python 3（`numpy`、`pillow`、`scipy`）、Node（只係跑測試）。
+需要兩個相鄰資料夾（同 `lanzhou/` 同一層）：
+- `../moxiang-format-research/` — 本 chat 解碼輸出：`decoded-bin/`、`*-index.json`、`bin-json/`、`textures-png/`（7,378 PNG）、`web-bundle/`
+- `../moxiang-3d/` — `rig.py`、`source-samples/`（骨架蒙皮）
+客戶端原始資料：`~/Downloads/客户端/`（`image/pak/*.pak`、`resource/`、`sound/`）。
 
-Run `python3 npc.py` with NumPy, SciPy and Pillow to rebuild npc-data.js. It reads npc.pak and character.pak from ~/Downloads/客户端/image/pak and existing text exports in ../moxiang-format-research/decoded-bin (resource/staticnpc.txt, resource/npclist.txt, resource/client/npcchxlist.txt, image/npc_msg.txt and image/interfacescript/npc_script.txt). Only source code is tracked. The 11 named characters use map 17 placements and the first CHX animation sampled every other frame. Flags, travel markers and portals are excluded. Run `node test.cjs` with both local data bundles.
+然後：
+```sh
+cd lanzhou
+./build_all.sh
+```
+`build_all.sh` 會依次執行：
+1. `build.py` → `world.js`（HFL 高度／STM 網格／137 物件／TTB 碰撞）
+2. `npc.py` → `npc-data.js`（11 NPC 模型／動畫）
+3. `items.py` → `items-data.js`（24 件貨＋裝備蒙皮）
+4. `monsters.py` → `monster-data.js`（5 怪）
+5. `motions.py` → `skill-clips.js`（劍／拳招式 ANM clips）
+6. `skillsfx.py` → `skill-fx.js`＋`audio/`（音效）
+7. `npcdialog.py` → `npc-dialogue.js`（NPC 分支對話）
+8. `textures-png` symlink
 
-## Shops and local inventory
+另外 `assets/`、`vendor/three.min.js`、`mini.png`、`strike-data.js`、`moxiang-*.js`、`textures-manifest.js`、`merge-manifest.js` 屬隨包資料／執行期（部分已入 Git）。
 
-Run python3 items.py from this directory before starting or testing. It uses the sibling moxiang-3d rig.py and source-samples, the existing character index and decoded itemlist, image_item_path and image_path tables, plus the local client's 2D sheets and character.pak. Generated items-data.js is local only.
+## 檔案一覽（主要）
+| 檔案 | 作用 |
+|---|---|
+| `index.html` | 主頁（3D／2D 遊戲） |
+| `game.js` | 3D 場景／玩家／鏡頭／動畫 |
+| `mode2d.js`／`mode2d.css` | 2D 模式 |
+| `hud.js`／`hud.css`／`skills.js`／`skills.css` | HUD、背包／商城／任務日誌、技能快捷欄／展示 |
+| `quests.js` | 任務引擎 |
+| `dialogue.js`＋`npc-dialogue.js` | NPC 分支對話 |
+| `portals.js` | 傳送點 |
+| `progression.js` | 經驗／等級表 |
+| `shop.js`／`trade.js`／`combat.js`／`npc.js`／`path.js`／`collision.js` | 商店／背包／戰鬥／NPC／A*／碰撞 |
+| `moxiang-data.js`／`moxiang-world.js`／`moxiang-beff.js`／`moxiang-quests.js` | 解碼資料層 |
+| `moxiang-integration.js`／`.css` | 「資料庫」overlay |
+| `progress.html`／`textures.html`／`demo.html` | 進度／貼圖庫／資料 demo |
+| `build_all.sh`＋`*.py` | 重建 generated 資料 |
 
-NPCs 71–74 offer a curated starter selection, using itemlist columns 5 and 6 (zero-based) for purchase and resale. The offline starting balance is 50,000. Equipped items remain counted in the bag. Weapons use the original Bone_R attachment in the three movement clips. Clothes and shoes replace the base geometry with skinned MOD meshes. Headwear follows Bip01 Head. Accessories affect stats only.
+## 測試
+```sh
+node test.cjs     # 碰撞／A*／商店／背包／技能動作 clips／怪物戰鬥邏輯
+```
+（UI 用 headless Chrome 手動／腳本驗證。）
 
-The browser stores silver, quantities and equipped IDs in localStorage under mosiang.lanzhou.inventory.v1 on each transaction. Keep the same browser profile and URL. File URL storage may vary by browser. Blocked storage disables transactions.
-
-## Attributes and recovery
-
-The offline demo starts at HP 800/1200 and MP 300/600 so recovery is immediately testable. Legacy saves receive those current values when missing. Gear bonuses are computed from equipped IDs on load, never added to the stored base. Removing gear clamps current pools without granting healing on re-equip.
-
-Base stats and the field interpretation are prototype choices. Zero-based itemlist columns 9, 10, 12–15, 33–34 and 43 map to strength, agility, vitality, HP, MP, stamina, attack range and defense. This is a subset of item fields, not a verified combat formula. Recovery uses flat HP (50), rounded percentage of maximum HP (51), or flat MP (52). At full capacity the item stays in the bag. There is no combat or spell expenditure yet.
+## 已知限制
+- 3D 只有蘭州 map 17；其餘 70 個地圖未解 HFL／STM／TTB。
+- 招式動作只有劍（M_gum_01–04）／拳（M_kwon_01–04）；刀／槍／弓／暗器借用。
+- `.beff` 引用嘅 `.chx` 特效模型未 3D 渲染（音效已播）；2D 唔播骨架動作。
+- 怪物無主動 AI（企定捱打）；組隊／擺攤／寵物／錢莊離線未開放。
+- 物品系統只有 24 件店貨可買賣裝備；合成／強化／分解／套裝未做。
+- 女角色、其他裝備外觀、音效背景音樂未接入。
+- 任務引擎完整支援任務 #1；其他任務部分 action（`@MAPCHANGE`／`*ENDOTHERSUB`／`*REGENMONSTER` 等）未實作。
+- `lanzhou` 以外嘅快照 `../MoSiang-Online-merged/` 係備份副本。

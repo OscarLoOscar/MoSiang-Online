@@ -1,0 +1,60 @@
+/* 技能快捷欄 + 施放特效 + 武功技能展示 */
+#mhSkillBar{position:absolute;left:50%;bottom:60px;transform:translateX(-50%);z-index:6;display:flex;gap:6px;align-items:flex-end;pointer-events:auto;font-family:"PingFang TC","Microsoft JhengHei",sans-serif}
+#mhSkillBar .mh-sb-info{display:flex;flex-direction:column;align-items:center;gap:2px;margin-right:4px}
+#mhSkillBar .mh-sb-school{color:#ffd98a;font:13px "Songti TC",serif;background:#13221fe6;border:1px solid #c9b78477;border-radius:6px;padding:3px 8px;white-space:nowrap}
+#mhSkillBar .mh-sb-show{border:1px solid #e5b567;background:#3a2f1ae6;color:#ffe3a3;border-radius:6px;padding:3px 8px;font-size:11px;cursor:pointer;white-space:nowrap}
+#mhSkillBar .mh-sb-show:hover{background:#5a4520}
+#mhSkillBar .mh-slot{position:relative;width:62px;min-height:60px;padding:4px 3px 3px;border-radius:8px;border:1px solid #b99d63;background:#11201de6;color:#f1e7d6;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;box-shadow:0 3px 12px #0008}
+#mhSkillBar .mh-slot:hover{border-color:#ffe3a3;background:#1d342e}
+#mhSkillBar .mh-slot b{position:absolute;left:3px;top:2px;font-size:10px;color:#ffd98a;background:#3a2f1a;border:1px solid #a8853d;border-radius:3px;padding:0 4px}
+#mhSkillBar .mh-slot .nm{font-size:11px;line-height:1.2;color:#ffe9c0;margin-top:13px;text-align:center;word-break:keep-all}
+#mhSkillBar .mh-slot .sm{font-size:9px;color:#a9b8ab}
+#mhSkillBar .mh-slot .cdmask{position:absolute;inset:0;background:#000a;display:none;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#ffd98a}
+#mhSkillBar .mh-slot.cooling .cdmask{display:flex}
+#mhSkillBar .mh-slot.nomp{border-color:#8b3b33}
+#mhSkillBar .mh-slot.nomp .sm{color:#ff9b8a}
+
+/* ---- 施放特效層 ---- */
+#mhFx{position:absolute;inset:0;pointer-events:none;z-index:9;overflow:hidden}
+.mh-fx{position:absolute;transform:translate(-50%,-50%);pointer-events:none;will-change:transform,opacity}
+.mh-fx-name{font:700 17px "Songti TC",serif;color:#fff3c4;text-shadow:0 0 6px #000,0 0 14px var(--c,#ffd98a),0 2px 2px #000;white-space:nowrap;animation:mhFxName 1s ease-out forwards;letter-spacing:.06em}
+@keyframes mhFxName{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}15%{opacity:1;transform:translate(-50%,-70%) scale(1.08)}70%{opacity:1;transform:translate(-50%,-115%) scale(1)}100%{opacity:0;transform:translate(-50%,-150%) scale(1)}}
+.mh-fx-dmg{font:700 15px "PingFang TC",sans-serif;color:#ffb4a0;text-shadow:0 0 4px #000,0 1px 2px #000;white-space:nowrap;animation:mhFxDmg .95s ease-out forwards}
+.mh-fx-dmg.kill{color:#ffe27a;font-size:13px}
+@keyframes mhFxDmg{0%{opacity:0;transform:translate(-50%,-30%) scale(.8)}18%{opacity:1;transform:translate(-50%,-70%) scale(1.18)}100%{opacity:0;transform:translate(-50%,-190%) scale(1)}}
+.mh-fx-ring{width:74px;height:74px;border-radius:50%;border:3px solid var(--c,#ffd98a);box-shadow:0 0 16px var(--c,#ffd98a),0 0 4px #fff8 inset;animation:mhFxRing .45s ease-out forwards}
+@keyframes mhFxRing{0%{opacity:.95;transform:translate(-50%,-50%) scale(.25) rotate(0)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.35) rotate(60deg)}}
+.mh-fx-slash{width:88px;height:88px;border-radius:50%;border:6px solid transparent;border-top-color:var(--c,#ffd98a);border-right-color:var(--c,#ffd98a);filter:drop-shadow(0 0 8px var(--c,#ffd98a));animation:mhFxSlash .42s ease-out forwards}
+@keyframes mhFxSlash{0%{opacity:1;transform:translate(-50%,-50%) scale(.4) rotate(-70deg)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.45) rotate(110deg)}}
+.mh-fx-thrust{width:96px;height:8px;border-radius:6px;background:linear-gradient(90deg,transparent,var(--c,#ffd98a),#fff);box-shadow:0 0 12px var(--c,#ffd98a);animation:mhFxThrust .4s ease-out forwards}
+@keyframes mhFxThrust{0%{opacity:0;transform:translate(-50%,-50%) scaleX(.1) rotate(var(--a,0deg))}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scaleX(1.5) rotate(var(--a,0deg))}}
+.mh-fx-impact{width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,#fff8 0,var(--c,#ffd98a) 35%,transparent 70%);animation:mhFxImpact .45s ease-out forwards}
+@keyframes mhFxImpact{0%{opacity:.95;transform:translate(-50%,-50%) scale(.3)}100%{opacity:0;transform:translate(-50%,-50%) scale(1.8)}}
+.mh-fx-bolt{width:54px;height:6px;border-radius:4px;background:linear-gradient(90deg,transparent,var(--c,#ffd98a),#fff);box-shadow:0 0 10px var(--c,#ffd98a);animation:mhFxBolt .35s linear forwards}
+@keyframes mhFxBolt{0%{opacity:0;transform:translate(-50%,-50%) scaleX(.4)}30%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scaleX(1.25)}}
+
+/* ---- 武功技能展示 dialog（沿用 .mh-dialog 樣式） ---- */
+.mh-skill-schools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.mh-skill-schools button{padding:6px 12px;border-radius:16px}
+.mh-skill-schools button.on{border-color:#ffd98a;color:#ffd98a;background:#243f36}
+.mh-skill-schools button.equipped::after{content:" ⚔";color:#9fe3a8}
+.mh-skill-branch{border:1px solid #ffffff1a;border-radius:8px;padding:8px 10px;margin-bottom:8px;background:#0f1b18b0}
+.mh-skill-branch h4{margin:0 0 4px;color:#d9b96e;font-size:13px;font-weight:400}
+.mh-skill-branch h4 b{color:#ffd98a;font:16px "Songti TC",serif}
+.mh-skill-pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mh-skill-card{border:1px solid #ffffff1f;border-radius:8px;padding:7px 9px;background:#13231f}
+.mh-skill-card.true{border-color:#7a5c2a;background:#1d1a10}
+.mh-skill-card .mh-sk-top{display:flex;align-items:center;gap:6px}
+.mh-skill-card .mh-sk-name{color:#ffe3a3;font-size:14px;font-weight:600}
+.mh-skill-card.true .mh-sk-name{color:#ffcf6b}
+.mh-skill-card .mh-sk-meta{color:#a9b8ab;font-size:11px;margin-top:2px}
+.mh-skill-card .mh-sk-desc{color:#cfc8b2;font-size:12px;margin-top:4px;line-height:1.5;white-space:pre-wrap}
+.mh-skill-card .mh-sk-foot{display:flex;align-items:center;gap:8px;margin-top:6px}
+.mh-skill-card .mh-sk-foot button{padding:4px 12px;font-size:12px}
+.mh-skill-card .mh-sk-layer{color:#9fe3a8;font-size:11px}
+.mh-skill-result{margin:0 0 8px;padding:7px 10px;border-radius:8px;background:#0b1715;border-left:2px solid #c9b784;color:#ffe3a3;font-size:12px;min-height:18px}
+@media(max-width:760px){
+ #mhSkillBar{bottom:52px;gap:3px;transform:translateX(-50%) scale(.82);transform-origin:bottom center}
+ #mhSkillBar .mh-slot{width:52px;min-height:52px}
+ .mh-skill-pair{grid-template-columns:1fr}
+}

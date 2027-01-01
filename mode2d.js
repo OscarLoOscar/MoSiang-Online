@@ -163,10 +163,6 @@
     ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText('無名少俠', pp[0], pp[1] + pr + 15);
     ctx.fillStyle = '#fff3cf'; ctx.fillText('無名少俠', pp[0], pp[1] + pr + 15);
 
-    // 角落提示
-    ctx.font = '11px "PingFang TC",sans-serif'; ctx.textAlign = 'left';
-    ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(10, H - 28, 178, 20);
-    ctx.fillStyle = '#d9cdb0'; ctx.fillText('2D 模式 · 同一碰撞格 · ' + Math.round(zoom * 10) + '% 縮放', 16, H - 14);
   }
 
   function loop() {

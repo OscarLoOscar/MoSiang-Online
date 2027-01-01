@@ -311,7 +311,7 @@
     if (a === 'mall') openMall();
     else if (a === 'bag') openBag();
     else if (a === 'quest') openQuestLog();
-    else if (a === 'skills') openIntegrationTab('skills');
+    else if (a === 'skills') { if (window.MSkills && MSkills.openShowcase) MSkills.openShowcase(MSkills.activeSchool()); else openIntegrationTab('skills'); }
     else if (a === 'world') openIntegrationTab('world');
     else if (a === 'potion') usePotion();
     else if (a === 'attack') { toast('左鍵點擊東門外怪物（或左上「人物與討伐」揀討伐）就會自動追擊攻擊'); if (typeof canvas !== 'undefined' && canvas.focus) canvas.focus(); }

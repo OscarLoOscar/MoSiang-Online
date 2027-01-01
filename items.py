@@ -92,7 +92,7 @@ def equipment(id,slot):
  tex=Path(b[192:320].split(b'\0')[0].decode()).stem.lower()+'.dds'
  return dict(uv=uv.tolist(),ids=ids,frames=frames,texture=png(Image.open(io.BytesIO(get(tex))).convert('RGBA')))
 catalog={}
-for merchant,stock in [(71,[11000,11050,15000,15050,17000,17050]),(72,[23000,23050,25000,25050,27000,27050]),(73,[29000,31000,33000]),(74,list(range(8000,8009)))]:
+for merchant,stock in [(71,[11000,11050,15000,15050,17000,17050,19000,19050,21000,21050]),(72,[23000,23050,25000,25050,27000,27050]),(73,[29000,31000,33000]),(74,list(range(8000,8009)))]:
  for id in stock:
   r=items[id]
   _,sheet,x,y,X,Y=map(int,icons[int(r[3])])
@@ -101,8 +101,11 @@ for merchant,stock in [(71,[11000,11050,15000,15050,17000,17050]),(72,[23000,230
   item=dict(id=id,name=r[1],merchant=merchant,slot=slot,buy=int(r[5]),sell=int(r[6]),icon=png(im))
   if slot in ('武器','衣服','鞋','頭飾'):item['mesh']=equipment(id,slot)
   if slot:
-   fields={'hp':13,'mp':14,'stamina':15,'min':33,'max':34,'defense':43,'strength':9,'agility':10,'vitality':12}
+   fields={'hp':13,'mp':14,'stamina':15,'defense':43,'strength':9,'agility':10,'vitality':12}
    item['bonus']={key:int(r[i]) for key,i in fields.items() if int(r[i])}
+   item['bonus']['min']=max(int(r[33] or 0), int(r[35] or 0))
+   item['bonus']['max']=max(int(r[34] or 0), int(r[36] or 0))
+   item['bonus']={k:v for k,v in item['bonus'].items() if v}
   else:
    item['restore']={'pool':'mp' if int(r[52]) else 'hp','flat':int(r[50])+int(r[52]),'ratio':float(r[51])}
   catalog[id]=item

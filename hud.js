@@ -54,7 +54,7 @@
     '<div class="mh-skills">' +
       '<button type="button" class="mh-sk mh-sk-main" data-mh="attack" title="攻擊：左鍵點擊怪物"><b>攻</b><small>左鍵點怪</small></button>' +
       '<button type="button" class="mh-sk" data-mh="potion" title="服用揹包中嘅回復藥"><b>藥</b><small id="mhPotionCount">×0</small></button>' +
-      '<button type="button" class="mh-sk" data-mh="skills" title="武功招式"><b>技</b><small>武功</small></button>' +
+      '<button type="button" class="mh-sk" data-mh="cast" title="施放快捷欄第 1 招"><b>技</b><small>施放</small></button>' +
       '<button type="button" class="mh-sk" data-mh="bag" title="揹包"><b>包</b><small>揹包</small></button>' +
     '</div>';
   stage.appendChild(hud);
@@ -93,7 +93,10 @@
   function renderQuestTracker() {
     var body = $('mhQuestBody');
     if (questTab === 'team') {
-      body.innerHTML = '<div class="mh-qname">組隊</div>離線示範未開放組隊。<br>可以同NPC對話（點角色或左上「人物與討伐」）。';
+      var party = window.MSys && MSys.party ? MSys.party() : { members: [] };
+      body.innerHTML = party.members && party.members.length
+        ? '<div class="mh-qname">組隊 · ' + esc(party.name || '隊伍') + '</div>' + party.members.map(function (m) { return '<div class="mh-qsub">· ' + esc(m) + '</div>'; }).join('') + '<button type="button" class="mh-qmore" data-party="make">重整隊伍</button>'
+        : '<div class="mh-qname">組隊</div>未組隊。<br><button type="button" class="mh-qmore" data-party="make">建立隊伍</button>';
       return;
     }
     if (!Q) { body.innerHTML = '<div class="mh-qname">任務</div>未載入任務資料。'; return; }
@@ -135,6 +138,7 @@
   hud.querySelector('.mh-quest').addEventListener('click', function (e) {
     var s = e.target.closest('[data-sub]');
     if (s) { trackedSub = Number(s.getAttribute('data-sub')); renderQuestTracker(); return; }
+    if (e.target.closest('[data-party]') && window.MSys) { MSys.makeParty(); renderQuestTracker(); return; }
     var m = e.target.closest('[data-mh]'); if (m) handleAction(m.getAttribute('data-mh'));
   });
 
@@ -196,7 +200,7 @@
     var o = statsOf(), s = o.s, st = o.st;
     return '<div class="mh-stats">HP ' + s.hp + ' / ' + st.hp + '　MP ' + s.mp + ' / ' + st.mp +
       '　攻擊 ' + st.min + '–' + st.max + '　防禦 ' + st.defense + '　力量 ' + st.strength + '　敏捷 ' + st.agility + '　體質 ' + st.vitality + '　體力 ' + st.stamina +
-      '<br>EXP ' + (s.xp || 0) + ' · 戰鬥力 ' + powerOf(st) + ' · 怪物掉落：肉包(8000)／蘭花(8007)</div>';
+      '<br>EXP ' + (s.xp || 0) + ' · 戰鬥力 ' + powerOf(st) + ' · 怪物掉落跟 monsterlist</div>';
   }
 
   // ---------- 揹包 ----------
@@ -257,9 +261,13 @@
       var html = statsBar();
       html += '<div class="mh-tabs">' +
         '<button type="button" data-mtab="buy" class="' + (mallTab === 'buy' ? 'on' : '') + '">買入（4 間店）</button>' +
+        '<button type="button" data-mtab="cash" class="' + (mallTab === 'cash' ? 'on' : '') + '">商城價目</button>' +
         '<button type="button" data-mtab="sell" class="' + (mallTab === 'sell' ? 'on' : '') + '">賣出（自己揹包）</button>' +
         '<button type="button" data-open-bag>打開完整揹包</button></div>';
-      if (mallTab === 'buy') {
+      if (mallTab === 'cash') {
+        html += '<div class="mh-sec">shopitemprice.txt 商城貨</div><div class="mh-items">' +
+          (window.MALL_ITEMS || []).map(function (it) { return itemRow(it.id, { buy: true, showStock: true }); }).join('') + '</div>';
+      } else if (mallTab === 'buy') {
         html += '<div class="mh-tabs">' + MERCHANTS.map(function (m) {
           return '<button type="button" data-merch="' + m.id + '" class="' + (mallMerchant === m.id ? 'on' : '') + '">' + esc(m.short) + ' · ' + esc(m.kind) + '</button>';
         }).join('') + '</div>';
@@ -295,6 +303,11 @@
       var b = e.target.closest('[data-op]'); if (!b) return;
       var op = b.getAttribute('data-op'), itemId = Number(b.getAttribute('data-id'));
       if (op === 'buy') {
+        if (catalog[itemId] && catalog[itemId].mall) {
+          var mallErr = window.MSys && MSys.buyMall ? MSys.buyMall(itemId) : '商城未載入';
+          if (mallErr) { toast(mallErr); return; }
+          toast(catalog[itemId].name + ' · 買入成功 · 已存檔'); render(); return;
+        }
         var needMerchant = catalog[itemId] && catalog[itemId].merchant;
         if (!nearMerchant(needMerchant)) { var mm = merchantOf(needMerchant); toast('要先行近「' + (mm ? mm.short : '商人') + '」先可以買 — 按上面「前往」自動行近'); return; }
       } else if (op === 'sell') {
@@ -389,6 +402,7 @@
     else if (a === 'bag') openBag();
     else if (a === 'quest') openQuestLog();
     else if (a === 'skills') { if (window.MSkills && MSkills.openShowcase) MSkills.openShowcase(MSkills.activeSchool()); else openIntegrationTab('skills'); }
+    else if (a === 'cast') { if (window.MSkills && MSkills.castHotbar) MSkills.castHotbar(1); else toast('技能未載入'); }
     else if (a === 'world') openIntegrationTab('world');
     else if (a === 'potion') usePotion();
     else if (a === 'attack') { toast('左鍵點擊東門外怪物（或左上「人物與討伐」揀討伐）就會自動追擊攻擊'); if (typeof canvas !== 'undefined' && canvas.focus) canvas.focus(); }

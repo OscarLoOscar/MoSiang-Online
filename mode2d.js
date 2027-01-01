@@ -21,12 +21,26 @@
   var ctx = canvas.getContext('2d');
   var ART = window.ART2D || null;
 
-  // ---------- 世界座標 → 背景圖像素（以 01_蘭州.png 1672×941 校準）----------
-  var MAP = { cx: 0, cy: 0, wx0: 0, wz0: 0, sx: 0.8333, sz: 0.8333 };
-  function worldToBg(wx, wz) { return { x: MAP.cx + (wx - MAP.wx0) * MAP.sx, y: MAP.cy + (wz - MAP.wz0) * MAP.sz }; }
-  function bgToWorld(bx, by) { return { x: MAP.wx0 + (bx - MAP.cx) / MAP.sx, z: MAP.wz0 + (by - MAP.cy) / MAP.sz }; }
+  // ---------- 世界座標 → 背景圖像素（background_lao.jpeg，Z 反轉令城／出生點喺左下）----------
+  var WORLD = 614.4;
+  function bgSize() {
+    var bg = bgImgs[0];
+    return { w: ready(bg) ? bg.naturalWidth : 4096, h: ready(bg) ? bg.naturalHeight : 4096 };
+  }
+  function worldToBg(wx, wz) {
+    var s = bgSize();
+    return { x: wx / WORLD * s.w, y: (1 - wz / WORLD) * s.h };
+  }
+  function bgToWorld(bx, by) {
+    var s = bgSize();
+    return { x: bx / s.w * WORLD, z: (1 - by / s.h) * WORLD };
+  }
+  var PLAYER_H = 18, NPC_H = 15.2, MOB_H = 12.4;
+  function pxPerWorld() { return bgSize().w / WORLD * zoom; }
+  function spritePx(worldH) { return Math.max(worldH * pxPerWorld(), worldH / PLAYER_H * 56); }
+  function walkSpeed() { return 160 / Math.max(1, pxPerWorld()); }
 
-  var active = false, raf = 0, hover = null, zoom = 2.6;
+  var active = false, raf = 0, hover = null, zoom = 1.15;
   var W = 800, H = 500, DPR = 1;
   var skinIdx = 0, bgIdx = 0;
   try { skinIdx = Math.max(0, Number(localStorage.getItem('mh.2dSkin')) || 0); } catch (e) {}
@@ -40,7 +54,7 @@
     bgImgs = (ART.backgrounds || []).map(function (b) { return load(b.src); });
     skinImgs = (ART.characters || []).map(function (c) { return load(c.src); });
     var mons = ART.monsters || [];
-    for (var i = 0; i < 5; i++) monImgs.push(mons[i] ? load(mons[i].src) : null);
+    for (var i = 0; i < mons.length; i++) monImgs.push(mons[i] ? load(mons[i].src) : null);
     var npcsArt = ART.npcs || [];
     npcImgs = npcsArt.map(function (n) { return load(n.src); });
     var ref = (ART.reference || []).find(function (r) { return r.name && r.name.indexOf('傳送門圖示_放大') !== -1; });
@@ -48,8 +62,8 @@
   }
   // 蘭州 NPC（actor.id）→ ART2D.npcs index（部分用同角色類型替代 sprite）
   var NPC_ART = { 71: 0, 72: 2, 73: 5, 74: 4, 75: 1, 77: 9, 79: 3, 81: 10, 235: 14, 251: 12, 270: 11 };
-  // 背景用原版 mini.png；角色／NPC／怪物用 generated_2D_mode_art sprites
-  bgImgs = [load('mini.png')];
+  // 背景用 background_lao.jpeg；角色／NPC／怪物用 generated_2D_mode_art sprites
+  bgImgs = [load('background_lao.jpeg')];
   var LZ_BG = 0;
   if (ART && ART.backgrounds) { var bi = ART.backgrounds.findIndex(function (b) { return b.name === '蘭州'; }); if (bi >= 0) LZ_BG = bi; }
   bgIdx = 0;
@@ -97,7 +111,7 @@
   }
   function spriteBox(a) {
     var p = w2s(a.x, a.z);
-    var zs = zoom / 2.6; var h = (a.monster ? 46 : 62) * zs;
+    var h = spritePx(a.monster ? MOB_H : NPC_H);
     var src = a.monster ? monImgs[a.kind - 1] : (NPC_ART[a.id] != null ? npcImgs[NPC_ART[a.id]] : null);
     var w = (ready(src) ? h * src.naturalWidth / src.naturalHeight : h * 0.6);
     return { x: p[0], y: p[1], w: w, h: h, img: src };
@@ -138,8 +152,10 @@
     if (ready(img)) {
       ctx.save();
       if (opts.alpha != null) ctx.globalAlpha = opts.alpha;
-      if (opts.flip) { ctx.translate(sx, 0); ctx.scale(-1, 1); ctx.drawImage(img, -w / 2, sy - h, w, h); }
-      else ctx.drawImage(img, sx - w / 2, sy - h, w, h);
+      var bob = opts.bob || 0, sxS = opts.sx || 1, syS = opts.sy || 1;
+      ctx.translate(sx, sy - bob);
+      ctx.scale(opts.flip ? -sxS : sxS, syS);
+      ctx.drawImage(img, -w / 2, -h, w, h);
       ctx.restore();
     } else {
       ctx.beginPath(); ctx.arc(sx, sy - h * 0.35, Math.max(8, h * 0.22), 0, Math.PI * 2);
@@ -147,6 +163,12 @@
       ctx.lineWidth = 2; ctx.strokeStyle = '#fff3cf'; ctx.stroke();
     }
     return { w: w, h: h, top: sy - h };
+  }
+  function spritePose(now, movingNow, run, fight, sit) {
+    if (sit) return { bob: 0, sx: 1.08, sy: 0.72 };
+    if (fight) return { bob: Math.abs(Math.sin(now / 80)) * 6, sx: 1, sy: 1 };
+    if (movingNow) return { bob: Math.abs(Math.sin(now / (run ? 70 : 110))) * (run ? 12 : 9), sx: 1, sy: 1 };
+    return { bob: Math.sin(now / 420) * 3.4, sx: 1, sy: 1 };
   }
   function label(text, x, y, color, font) {
     ctx.font = font || 'bold 12px "PingFang TC","Microsoft JhengHei",sans-serif';
@@ -245,9 +267,10 @@
     var skT = 0;
     if (sk) {
       skT = Math.min(1, Math.max(0, (performance.now() - (sk.start || 0)) / Math.max(1, sk.until - (sk.start || 0))));
-      var lunge = Math.sin(Math.PI * skT) * 1.6 * MAP.sx * zoom;
+      var s = bgSize();
+      var lunge = Math.sin(Math.PI * skT) * 1.6 * (s.w / WORLD) * zoom;
       pp[0] += -Math.sin(player.rotation.y || 0) * lunge;
-      pp[1] += -Math.cos(player.rotation.y || 0) * lunge * (MAP.sz / MAP.sx) * 0.9;
+      pp[1] += Math.cos(player.rotation.y || 0) * lunge * (s.h / s.w) * 0.9;
     }
     draws.push({ kind: 'player', x: pp[0], y: pp[1] });
     draws.sort(function (a, b) { return a.y - b.y; });
@@ -256,9 +279,10 @@
       var d = draws[di];
       if (d.kind === 'player') {
         var skin = skinImgs[skinIdx];
-        var zs = zoom / 2.6; var ph = 76 * zs;
+        var ph = spritePx(PLAYER_H);
         var flip = Math.sin(player.rotation.y || 0) > 0.35;
-        drawSprite(skin, d.x, d.y, ph, { flip: flip, color: '#4a8fd8' });
+        var pose = spritePose(performance.now(), typeof moving !== 'undefined' && moving, typeof keys !== 'undefined' && keys.has('Shift'), typeof enemy !== 'undefined' && !!enemy, window.MSit && MSit.isOn());
+        drawSprite(skin, d.x, d.y, ph, { flip: flip, color: '#4a8fd8', bob: pose.bob, sx: pose.sx, sy: pose.sy });
         if (sk) {
           ctx.save(); ctx.translate(d.x, d.y - ph * 0.5);
           ctx.globalAlpha = 0.9 * (1 - skT * 0.7);
@@ -280,7 +304,8 @@
         var monImg = monImgs[a2.kind - 1];
         var mh = box.h * (hov ? 1.06 : 1);
         var dying = a2.motion === 'die' && performance.now() - a2.since < 1500;
-        var d2 = drawSprite(monImg, d.x, d.y, mh, { alpha: dying ? 0.35 : 1, color: '#c8442f' });
+        var monPose = spritePose(performance.now() + a2.id * 17, false, false, a2.motion === 'hurt' || a2.motion === 'attack', false);
+        var d2 = drawSprite(monImg, d.x, d.y, mh, { alpha: dying ? 0.35 : 1, color: '#c8442f', bob: dying ? 0 : monPose.bob, sx: monPose.sx, sy: monPose.sy });
         if (a2.motion === 'hurt' && performance.now() - a2.since < 220) {
           ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35;
           if (ready(monImg)) ctx.drawImage(monImg, d.x - d2.w / 2, d.y - d2.h, d2.w, d2.h);
@@ -294,14 +319,16 @@
         if (hov) { ctx.strokeStyle = '#ffcf6b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(d.x, d.y, d2.w * 0.36, d2.w * 0.14, 0, 0, Math.PI * 2); ctx.stroke(); }
       } else {
         var npcH = box.h * (hov ? 1.05 : 1);
-        var d3 = drawSprite(box.img, d.x, d.y, npcH, { color: '#c9a45c' });
+        var npcPose = spritePose(performance.now() + a2.id * 13, false, false, false, false);
+        var d3 = drawSprite(box.img, d.x, d.y, npcH, { color: '#c9a45c', bob: npcPose.bob, sx: npcPose.sx, sy: npcPose.sy });
         var merchant = a2.id >= 71 && a2.id <= 74;
         label(a2.name, d.x, d.y - d3.h - 6, hov ? '#fff1c8' : '#ffe3a3');
         if (merchant) {
-          ctx.beginPath(); ctx.arc(d.x + 18, d.y - d3.h + 4, 9, 0, Math.PI * 2);
+          var ms = Math.max(0.7, d3.h / 76);
+          ctx.beginPath(); ctx.arc(d.x + 18 * ms, d.y - d3.h + 4 * ms, 9 * ms, 0, Math.PI * 2);
           ctx.fillStyle = '#3a2414'; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = '#ffd98a'; ctx.stroke();
-          ctx.fillStyle = '#ffd98a'; ctx.font = 'bold 10px "PingFang TC",sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText('商', d.x + 18, d.y - d3.h + 7.5);
+          ctx.fillStyle = '#ffd98a'; ctx.font = 'bold ' + Math.round(10 * ms) + 'px "PingFang TC",sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText('商', d.x + 18 * ms, d.y - d3.h + 7.5 * ms);
         }
         if (hov) { ctx.strokeStyle = '#ffcf6b'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(d.x, d.y, d3.w * 0.34, d3.w * 0.13, 0, 0, Math.PI * 2); ctx.stroke(); }
       }
@@ -326,7 +353,7 @@
   function refreshBar() {
     var sb = bar.querySelector('[data-2d="skin"]'), bb = bar.querySelector('[data-2d="bg"]');
     if (sb) sb.textContent = '造型：' + (ART && ART.characters[skinIdx] ? ART.characters[skinIdx].variant.split('・').pop() : '藍衣');
-    if (bb) bb.textContent = '地圖：蘭州（原版 mini.png）';
+    if (bb) bb.textContent = '地圖：蘭州';
   }
   function toast(msg) {
     var t = doc.getElementById('mhToast');
@@ -457,7 +484,7 @@
   canvas.addEventListener('pointerleave', function () { hover = null; });
   canvas.addEventListener('wheel', function (e) {
     e.preventDefault();
-    zoom = Math.max(0.55, Math.min(2.6, zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12)));
+    zoom = Math.max(0.35, Math.min(4.2, zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12)));
   }, { passive: false });
   new ResizeObserver(function () { if (active) resize(); }).observe(stage);
 
@@ -478,7 +505,9 @@
     startRoute: startRoute,
     actorAt: actorAt,
     getZoom: function () { return zoom; },
-    setZoom: function (z) { zoom = Math.max(0.55, Math.min(2.6, z)); },
+    setZoom: function (z) { zoom = Math.max(0.35, Math.min(4.2, z)); },
+    walkSpeed: walkSpeed,
+    spritePx: spritePx,
     cycleSkin: function () { skinIdx = (skinIdx + 1) % Math.max(1, ART ? ART.characters.length : 1); try { localStorage.setItem('mh.2dSkin', String(skinIdx)); } catch (e) {} refreshBar(); return skinIdx; },
     cycleBg: function () { bgIdx = (bgIdx + 1) % Math.max(1, ART ? ART.backgrounds.length : 1); try { localStorage.setItem('mh.2dBg', String(bgIdx)); } catch (e) {} refreshBar(); return bgIdx; },
     openDex: openDex,

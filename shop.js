@@ -12,7 +12,8 @@ function updateSlot(slot,base){
  }
  if(base)model.getObjectByName(base).visible=!id;
  if(!id)return;
- const spec=catalog[id].mesh,g=new THREE.BufferGeometry();
+ const spec=catalog[id].mesh;if(!spec)return;
+ const g=new THREE.BufferGeometry();
  for(const [name,data] of Object.entries(spec.frames))clips[name].parts[slot]=floats(data);
  const positions=clips['m001.anm'].parts[slot].slice(0,spec.uv.length*1.5);
  g.setAttribute('position',new THREE.BufferAttribute(positions,3));

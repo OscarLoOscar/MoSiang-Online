@@ -34,12 +34,18 @@
   var SKILL_CLIPS = {
     sword: ['m_gum_01.anm', 'm_gum_02.anm', 'm_gum_03.anm', 'm_gum_04.anm', 'm_gum_04.anm'],
     fist: ['m_kwon_01.anm', 'm_kwon_02.anm', 'm_kwon_03.anm', 'm_kwon_04.anm', 'm_kwon_04.anm'],
-    saber: ['m_gum_01.anm', 'm_gum_02.anm', 'm_gum_03.anm', 'm_gum_04.anm', 'm_gum_04.anm'],
-    spear: ['m_gum_01.anm', 'm_gum_02.anm', 'm_gum_03.anm', 'm_gum_04.anm', 'm_gum_04.anm'],
-    bow: ['m_gum_01.anm', 'm_gum_02.anm', 'm_gum_03.anm', 'm_gum_04.anm', 'm_gum_04.anm'],
-    dart: ['m_kwon_01.anm', 'm_kwon_02.anm', 'm_kwon_03.anm', 'm_kwon_04.anm', 'm_kwon_04.anm']
+    saber: ['m_do_01.anm', 'm_do_02.anm', 'm_do_03.anm', 'm_do_04.anm', 'm_do_04.anm'],
+    spear: ['m_chang_01.anm', 'm_chang_02.anm', 'm_chang_03.anm', 'm_chang_04.anm', 'm_chang_04.anm'],
+    bow: ['m_gung_01.anm', 'm_gung_02.anm', 'm_gung_03.anm', 'm_gung_04.anm', 'm_gung_04.anm'],
+    dart: ['m_amki_01.anm', 'm_amki_02.anm', 'm_amki_03.anm', 'm_amki_04.anm', 'm_amki_04.anm']
   };
-  function clipOf(def) { var list = SKILL_CLIPS[def.school] || SKILL_CLIPS.sword; return list[Math.min(def.branch || 0, list.length - 1)]; }
+  function clipOf(def) {
+    var list = SKILL_CLIPS[def.school] || SKILL_CLIPS.sword;
+    var name = list[Math.min(def.branch || 0, list.length - 1)];
+    if (typeof clips !== 'undefined' && clips[name]) return name;
+    var fallback = SKILL_CLIPS.sword[Math.min(def.branch || 0, 4)];
+    return (typeof clips !== 'undefined' && clips[fallback]) ? fallback : name;
+  }
   function weaponSchool() {
     var s = wallet.state, wid = s.gear && s.gear['武器'];
     var it = wid != null && M.item(Number(wid));
@@ -206,7 +212,7 @@
     next.mp = Math.max(0, s.mp - cost);
     var result = null;
     if (mob) {
-      var spec = beasts[mob.kind];
+      var spec = typeof beastOf === 'function' ? beastOf(mob) : beasts[mob.kind];
       var hp = health(next, mob, Date.now());
       var base = (st.min + st.max) / 2 + st.strength * 1.2;
       var dmg = Math.max(1, Math.round(base * power));
@@ -216,11 +222,12 @@
         result = { mob: mob, dmg: dmg, hp: nhp, killed: false };
       } else {
         next.encounters[mob.id] = { hp: 0, until: Date.now() + 30000 };
-        var loot = Math.random() < .5 ? 8000 : 8007;
-        next.bag[loot] = (next.bag[loot] || 0) + 1;
+        var loot = typeof rollLoot === 'function' ? rollLoot(mob) : 0;
+        if (loot) next.bag[loot] = (next.bag[loot] || 0) + 1;
+        var coins = typeof rollCoins === 'function' ? rollCoins(mob) : spec.coins;
         next.xp = (next.xp || 0) + spec.xp;
-        next.silver += spec.coins;
-        result = { mob: mob, dmg: dmg, hp: 0, killed: true, loot: loot, xp: spec.xp, coins: spec.coins };
+        next.silver += coins;
+        result = { mob: mob, dmg: dmg, hp: 0, killed: true, loot: loot, xp: spec.xp, coins: coins };
       }
     }
     var err = wallet.commit(next);
@@ -421,6 +428,15 @@
     setSchool: setSchool,
     activeSchool: function () { return activeSchool; },
     weaponSchool: weaponSchool,
+    attackClip: function () {
+      var map = { sword: 'm_gum_02.anm', fist: 'm_kwon_02.anm', saber: 'm_do_02.anm', spear: 'm_chang_02.anm', bow: 'm_gung_02.anm', dart: 'm_amki_02.anm' };
+      var name = map[weaponSchool()] || 'm_gum_02.anm';
+      return (typeof clips !== 'undefined' && clips[name]) ? name : 'm_gum_02.anm';
+    },
+    castHotbar: function (n) {
+      var br = schoolBranches[activeSchool] && schoolBranches[activeSchool][Math.max(0, (n || 1) - 1)];
+      return br ? cast(br.baseId) : false;
+    },
     defOf: defOf,
     pickTarget: pickTarget,
     schoolBranches: schoolBranches,

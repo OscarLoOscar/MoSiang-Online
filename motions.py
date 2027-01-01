@@ -18,7 +18,11 @@ from read_anm import read_anm  # noqa: E402
 PAK = Path('/Users/oscarlo/Downloads/客户端/image/pak/character.pak')
 IDX = root.parent / 'moxiang-format-research' / 'character-index.json'
 CLIPS = ['M_gum_01.ANM', 'M_gum_03.ANM', 'M_gum_04.ANM',
-         'M_kwon_01.ANM', 'M_kwon_02.ANM', 'M_kwon_03.ANM', 'M_kwon_04.ANM']
+         'M_kwon_01.ANM', 'M_kwon_02.ANM', 'M_kwon_03.ANM', 'M_kwon_04.ANM',
+         'M_do_01.ANM', 'M_do_02.ANM', 'M_do_03.ANM', 'M_do_04.ANM',
+         'M_chang_01.ANM', 'M_chang_02.ANM', 'M_chang_03.ANM', 'M_chang_04.ANM',
+         'M_gung_01.ANM', 'M_gung_02.ANM', 'M_gung_03.ANM', 'M_gung_04.ANM',
+         'M_amki_01.ANM', 'M_amki_02.ANM', 'M_amki_03.ANM', 'M_amki_04.ANM']
 FPS_SCALE = 2.4  # same playback feel as strike-data.js m_gum_02 (30 -> 72 fps)
 
 

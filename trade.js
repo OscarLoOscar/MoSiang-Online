@@ -58,5 +58,19 @@ function inventory(catalog,storage){
   Object.assign(state,next);
   return '';
  }
- return {state,stats,change,commit};
+ const regenAcc={hp:0,mp:0};
+ function tickVitals(dt,sit){
+  if(!(dt>0)||!state.hp)return false;
+  const limits=stats(state.gear);
+  const mpRate=sit?15:3,hpRate=sit?10:0;
+  let changed=false;
+  regenAcc.mp+=mpRate*dt; regenAcc.hp+=hpRate*dt;
+  const addMp=Math.floor(regenAcc.mp), addHp=Math.floor(regenAcc.hp);
+  if(addMp){regenAcc.mp-=addMp; const next=Math.min(limits.mp,state.mp+addMp); if(next!==state.mp){state.mp=next; changed=true;}}
+  if(addHp){regenAcc.hp-=addHp; const next=Math.min(limits.hp,state.hp+addHp); if(next!==state.hp){state.hp=next; changed=true;}}
+  if(state.mp>=limits.mp)regenAcc.mp=0;
+  if(state.hp>=limits.hp)regenAcc.hp=0;
+  return changed;
+ }
+ return {state,stats,change,commit,tickVitals};
 }

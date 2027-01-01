@@ -121,7 +121,7 @@
       else qEl.textContent = '任務：未有進行中任務';
     }
     var loc = $('a2dLoc');
-    if (loc) loc.textContent = '蘭州城內 · ' + Math.round(player.position.x) + ', ' + Math.round(player.position.z);
+    if (loc) loc.textContent = ((window.LZ_MAP && window.LZ_MAP !== 17) ? ('地圖 ' + window.LZ_MAP) : '蘭州城內') + ' · ' + Math.round(player.position.x) + ', ' + Math.round(player.position.z);
     var save = doc.querySelector('#a2dStatusline');
     var now = new Date();
     var hh = now.getHours(), mm = now.getMinutes();
@@ -134,7 +134,7 @@
   // ---------- 小地圖 ----------
   var miniImg = new Image(); var miniReady = false;
   miniImg.onload = function () { miniReady = true; };
-  miniImg.src = 'mini.png';
+  miniImg.src = 'background_lao.jpeg';
   function drawMini() {
     var cv = $('a2dMini'); if (!cv) return;
     var ctx = cv.getContext('2d'), w = cv.width, h = cv.height;
@@ -143,7 +143,7 @@
     else { ctx.fillStyle = '#6e5b3a'; ctx.fillRect(0, 0, w, h); }
     var sc = 614.4;
     actors().forEach(function (a) {
-      var x = a.x / sc * w, y = a.z / sc * h;
+      var x = a.x / sc * w, y = (1 - a.z / sc) * h;
       if (a.monster) {
         var hp = 0; try { hp = health(wallet.state, a, Date.now()); } catch (e) {}
         if (hp <= 0) return;
@@ -152,7 +152,7 @@
         ctx.fillStyle = '#ffd98a'; ctx.beginPath(); ctx.arc(x, y, 2, 0, Math.PI * 2); ctx.fill();
       }
     });
-    var px = player.position.x / sc * w, py = player.position.z / sc * h;
+    var px = player.position.x / sc * w, py = (1 - player.position.z / sc) * h;
     ctx.fillStyle = '#62d8ff'; ctx.beginPath(); ctx.arc(px, py, 3.2, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.stroke();
   }
@@ -186,6 +186,7 @@
         });
       }
       items.push({ g: '🧪', nm: '金創藥', sub: '×' + potionCount(), potion: true, act: usePotion });
+      items.push({ g: '坐', nm: '打坐', sub: window.MSit && MSit.isOn() ? '回復中' : '回內力', act: function () { if (!window.MSit) return; var on = MSit.toggle(); toast(on ? '打坐：內力同生命回復加快' : '打坐：已停止'); updateGrid(); } });
       items.push({ g: '幣', nm: '商城', sub: '買賣', act: function () { if (window.MHud) MHud.openMall(); } });
       items.push({ g: '包', nm: '背包', sub: '物品', act: function () { if (window.MHud) MHud.openBag(); } });
       items.push({ g: '◎', nm: '鎖定', sub: '最近怪', act: lockNearest });

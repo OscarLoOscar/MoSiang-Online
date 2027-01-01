@@ -29,11 +29,80 @@
 
   function itemName(id) { var it = Q.item(id); return it ? it.name : ('#' + id); }
 
+  function playerLevel() {
+    try { return window.MProg ? MProg.info(wallet.state.xp || 0).level : 1; } catch (e) { return 1; }
+  }
+  function monsterLevel(kind) {
+    try {
+      var m = window.MoxiangWorld && MoxiangWorld.monster(kind);
+      return m && m.row ? Number(m.row[3] || 1) : 1;
+    } catch (e) { return 1; }
+  }
+  function limitsOk(q, subN) {
+    var sub = (q.subquests || []).find(function (x) { return x.n === (subN == null ? 0 : subN); }) || q.subquests[0];
+    var limits = (sub && sub.limits) || [];
+    for (var i = 0; i < limits.length; i++) {
+      var lim = limits[i], a = lim.args || [];
+      if (lim.cmd === '&LEVEL') {
+        var lv = playerLevel();
+        if (lv < Number(a[0] || 1) || lv > Number(a[1] || 999)) return '等級不符（需要 ' + a[0] + '–' + a[1] + '，而家 ' + lv + '）';
+      } else if (lim.cmd === '&QUEST') {
+        if (!state.completed[Number(a[0])]) return '要先完成任務 #' + a[0];
+      } else if (lim.cmd === '&STAGE') {
+        var stg = Number(state.stage || 0);
+        if (stg < Number(a[0] || 0) || stg > Number(a[1] || 0)) return '階段不符';
+      }
+    }
+    return '';
+  }
+  function huntKindsOf(qid) {
+    var q = Q.get(qid), kinds = [], huntAll = false;
+    if (!q) return kinds;
+    for (var i = 0; i < q.subquests.length; i++) {
+      var trigs = q.subquests[i].triggers || [];
+      for (var j = 0; j < trigs.length; j++) {
+        var conds = trigs[j].conditions || [];
+        for (var k = 0; k < conds.length; k++) {
+          if (conds[k].cmd === '@HUNTALL') huntAll = true;
+          if (conds[k].cmd === '@HUNT') {
+            var kind = Number(conds[k].args[0]);
+            if (kind > 0 && kinds.indexOf(kind) === -1) kinds.push(kind);
+          }
+        }
+      }
+    }
+    if (huntAll) for (var n = 1; n <= 44; n++) if (kinds.indexOf(n) === -1) kinds.push(n);
+    return kinds;
+  }
+  function huntSpot(kind) {
+    var x = 186 + (kind % 12) * 2.4, z = 62 + Math.floor(kind / 12) * 2.2;
+    if (typeof walls === 'undefined') return { x: x, z: z };
+    if (walls.clear(x, z)) return { x: x, z: z };
+    for (var r = 0.8; r <= 10; r += 0.8) for (var a = 0; a < 12; a++) {
+      var nx = x + Math.cos(a * Math.PI / 6) * r, nz = z + Math.sin(a * Math.PI / 6) * r;
+      if (walls.clear(nx, nz)) return { x: nx, z: nz };
+    }
+    return { x: 194, z: 84 };
+  }
+  function ensureHunt(qid) {
+    if (typeof spawns === 'undefined') return;
+    var kinds = huntKindsOf(qid);
+    for (var i = 0; i < kinds.length; i++) {
+      var kind = kinds[i];
+      if (spawns.some(function (m) { return m.kind === kind && !m.questRegen; })) continue;
+      var spot = huntSpot(kind);
+      var mob = { id: 92000 + kind, kind: kind, x: spot.x, z: spot.z, scale: 1, yaw: 90, monster: true };
+      spawns.push(mob);
+      try { if (typeof npcs !== 'undefined' && npcs.add) npcs.add(mob); } catch (e) {}
+    }
+  }
   function accept(id, opts) {
     id = Number(id);
     var q = Q.get(id); if (!q) return false;
     if (state.completed[id]) { toast('任務 #' + id + ' 已完成'); return false; }
     if (state.active[id]) { toast('任務 #' + id + ' 已經進行中'); return false; }
+    var blocked = limitsOk(q, 0);
+    if (blocked) { toast('任務 #' + id + ' 未能接取：' + blocked); return false; }
     // 初始子任務：如果有 sub 0 但冇 trigger，就由第一個有 trigger 嘅子任務開始（例：任務 1 由 sub 1 搵老鐵匠開始）
     var startSub = 0;
     var first = q.subquests[0];
@@ -41,13 +110,14 @@
       var withTrig = q.subquests.find(function (x) { return x.triggers && x.triggers.length; });
       if (withTrig) startSub = withTrig.n;
     }
-    state.active[id] = { id: id, sub: startSub, counters: {}, items: {}, fired: [] };
+    state.active[id] = { id: id, sub: startSub, subs: [startSub], counters: {}, items: {}, fired: [] };
     save();
     try { localStorage.setItem('mh.trackedQuest', String(id)); } catch (e) {}
     if (!opts || !opts.silent) {
       var t = trackerOf(id);
       toast('接取任務 #' + id + '：' + (t ? t.title : ''));
     }
+    ensureHunt(id);
     notify();
     return true;
   }
@@ -105,12 +175,18 @@
   function startSub(qid, sub, carried) {
     qid = Number(qid); sub = Number(sub);
     if (state.completed[qid]) return false;
-    if (!state.active[qid]) state.active[qid] = { id: qid, sub: sub, counters: {}, items: {}, fired: [] };
-    else state.active[qid].sub = sub;
+    if (!state.active[qid]) state.active[qid] = { id: qid, sub: sub, subs: [sub], counters: {}, items: {}, fired: [] };
+    else {
+      var cur = state.active[qid];
+      cur.subs = cur.subs || [cur.sub];
+      if (cur.subs.indexOf(sub) === -1) cur.subs.push(sub);
+      cur.sub = sub;
+    }
     if (carried) {
       var dst = state.active[qid].items;
       Object.keys(carried).forEach(function (k) { dst[k] = Math.max(dst[k] || 0, carried[k] || 0); });
     }
+    ensureHunt(qid);
     return true;
   }
 
@@ -119,9 +195,18 @@
     switch (act.cmd) {
       case '*STARTSUB':
         if (a.length < 2) return false;
-        if (Number(a[0]) === Number(qid) && state.active[qid]) { st.sub = Number(a[1]); return true; }
+        if (Number(a[0]) === Number(qid) && state.active[qid]) {
+          var nextSub = Number(a[1]);
+          st.subs = st.subs || [st.sub];
+          if (st.subs.indexOf(nextSub) === -1) st.subs.push(nextSub);
+          st.sub = nextSub;
+          return true;
+        }
         return startSub(a[0], a[1], st && st.items);
-      case '*ENDSUB': return true;
+      case '*ENDSUB':
+        st.subs = (st.subs || [st.sub]).filter(function (n) { return n !== st.runSub; });
+        if (st.subs.length) st.sub = st.subs[st.subs.length - 1];
+        return true;
       case '*ENDQUEST':
         state.completed[qid] = true; delete state.active[qid];
         var q = Q.get(qid);
@@ -153,8 +238,47 @@
       case '*ADDCOUNT':
         if (a[0]) st.counters[a[0]] = (st.counters[a[0]] || 0) + Number(a[1] || 1);
         return true;
+      case '*ADDCOUNTLEVELGAP': {
+        var gap = Math.abs(playerLevel() - monsterLevel(state.lastKillKind || 0));
+        var chance = Number(a[1] || 100);
+        if (gap < Number(a[2] || 0) || gap > Number(a[3] || 999)) return false;
+        if (chance < 100 && Math.random() * 100 >= chance) return false;
+        if (a[0]) st.counters[a[0]] = (st.counters[a[0]] || 0) + 1;
+        return true;
+      }
       case '*TAKEMONEY':
         pending.silver += Number(a[0] || 0); return Number(a[0] || 0) !== 0;
+      case '*TAKEMONEYPERCOUNT': {
+        var cid = String(a[0] || ''), rate = Number(a[1] || 0);
+        var have = st.items[cid] || st.counters[cid] || 0;
+        if (!have || !rate) return false;
+        pending.silver += have * rate;
+        if (st.items[cid]) st.items[cid] = 0;
+        return true;
+      }
+      case '*ENDOTHERQUEST': {
+        var oid = Number(a[0]);
+        state.completed[oid] = true;
+        delete state.active[oid];
+        return true;
+      }
+      case '*SAVELOGINPOINT':
+        state.loginMap = Number(a[0] || state.mapId || 17);
+        return true;
+      case '*REGISTTIME': {
+        var typ = Number(a[0] || 0), day = Number(a[1] || 0), hour = Number(a[2] || 0), minute = Number(a[3] || 0);
+        var until;
+        if (typ === 3) until = Date.now() + Math.max(1, hour * 60 + minute) * 60000;
+        else {
+          var t = new Date();
+          t.setDate(t.getDate() + day);
+          t.setHours(hour, minute, 0, 0);
+          until = t.getTime();
+        }
+        state.timers = state.timers || {};
+        state.timers[String(qid)] = until;
+        return true;
+      }
       case '*TAKEEXP':
       case '*TAKESEXP':
         pending.xp += Number(a[0] || 0); return Number(a[0] || 0) !== 0;
@@ -174,7 +298,11 @@
       case '*MAPCHANGE':
         pendingMap = Number(a[1] != null ? a[1] : a[0]);
         state.mapId = pendingMap;
-        toast('傳送到地圖 #' + pendingMap + '（仍留在蘭州場景）');
+        toast('傳送到地圖 #' + pendingMap);
+        try { if (window.MPortals && MPortals.loadMap) MPortals.loadMap(pendingMap); } catch (e) {}
+        return true;
+      case '*CHANGESTAGE':
+        state.stage = Number(a[0] || 0);
         return true;
       default:
         return false;
@@ -185,51 +313,57 @@
     var q = Q.get(qid); if (!q) return;
     for (var guard = 0; guard < 12; guard++) {
       var st = state.active[qid]; if (!st) return;
-      var sub = q.subquests.find(function (x) { return x.n === st.sub; });
-      if (!sub) return;
+      st.subs = st.subs && st.subs.length ? st.subs : [st.sub];
       var changed = false;
-      // 一般事件 trigger
-      if (evt) {
-        var trigs = sub.triggers || [];
-        for (var i = 0; i < trigs.length; i++) {
-          var tr = trigs[i];
-          var key = st.sub + ':' + i;
-          if (st.fired.indexOf(key) !== -1) continue;
-          var conds = tr.conditions || [];
-          if (!conds.length) continue;
-          if (conds.some(function (c) { return c.cmd === '@COUNT'; })) continue;
-          if (!conds.every(function (c) { return condMatch(c, evt); })) continue;
-          if (!triggerReady(tr, st)) continue;
-          var repeatable = conds.every(function (c) { return c.cmd === '@HUNT' || c.cmd === '@HUNTALL'; });
-          if (!repeatable) st.fired.push(key);
-          for (var j = 0; j < (tr.actions || []).length; j++) {
-            var r = execAction(qid, st, tr.actions[j]);
-            if (r === 'end') { save(); notify(); return; }
-            if (r) changed = true;
+      var runList = st.subs.slice();
+      for (var s = 0; s < runList.length; s++) {
+        st = state.active[qid]; if (!st) return;
+        st.runSub = runList[s];
+        var sub = q.subquests.find(function (x) { return x.n === st.runSub; });
+        if (!sub) continue;
+        if (evt) {
+          var trigs = sub.triggers || [];
+          for (var i = 0; i < trigs.length; i++) {
+            var tr = trigs[i];
+            var key = st.runSub + ':' + i;
+            if (st.fired.indexOf(key) !== -1) continue;
+            var conds = tr.conditions || [];
+            if (!conds.length) continue;
+            if (conds.some(function (c) { return c.cmd === '@COUNT'; })) continue;
+            if (!conds.every(function (c) { return condMatch(c, evt); })) continue;
+            if (!triggerReady(tr, st)) continue;
+            var repeatable = conds.every(function (c) { return c.cmd === '@HUNT' || c.cmd === '@HUNTALL'; });
+            if (!repeatable) st.fired.push(key);
+            for (var j = 0; j < (tr.actions || []).length; j++) {
+              var r = execAction(qid, st, tr.actions[j]);
+              if (r === 'end') { save(); notify(); return; }
+              if (r) changed = true;
+            }
           }
         }
-      }
-      // @COUNT triggers（每輪都檢查）
-      var st2 = state.active[qid]; if (!st2) { save(); notify(); return; }
-      sub = q.subquests.find(function (x) { return x.n === st2.sub; });
-      if (!sub) { save(); notify(); return; }
-      var trigs2 = sub.triggers || [];
-      for (var k = 0; k < trigs2.length; k++) {
-        var key2 = st2.sub + ':' + k;
-        var tr2 = trigs2[k];
-        if (st2.fired.indexOf(key2) !== -1) continue;
-        var cc = (tr2.conditions || []).filter(function (c) { return c.cmd === '@COUNT'; });
-        if (!cc.length) continue;
-        if (!cc.every(function (c) { return countSatisfied(st2, c); })) continue;
-        if (!triggerReady(tr2, st2)) continue;
-        st2.fired.push(key2);
-        for (var m = 0; m < (tr2.actions || []).length; m++) {
-          var r2 = execAction(qid, st2, tr2.actions[m]);
-          if (r2 === 'end') { save(); notify(); return; }
-          if (r2) changed = true;
+        st = state.active[qid]; if (!st) { save(); notify(); return; }
+        sub = q.subquests.find(function (x) { return x.n === runList[s]; });
+        if (!sub) continue;
+        var trigs2 = sub.triggers || [];
+        for (var k = 0; k < trigs2.length; k++) {
+          var key2 = runList[s] + ':' + k;
+          var tr2 = trigs2[k];
+          if (st.fired.indexOf(key2) !== -1) continue;
+          var cc = (tr2.conditions || []).filter(function (c) { return c.cmd === '@COUNT'; });
+          if (!cc.length) continue;
+          if (!cc.every(function (c) { return countSatisfied(st, c); })) continue;
+          if (!triggerReady(tr2, st)) continue;
+          st.runSub = runList[s];
+          st.fired.push(key2);
+          for (var m = 0; m < (tr2.actions || []).length; m++) {
+            var r2 = execAction(qid, st, tr2.actions[m]);
+            if (r2 === 'end') { save(); notify(); return; }
+            if (r2) changed = true;
+          }
+          changed = true;
         }
-        changed = true;
       }
+      evt = null;
       if (!changed) break;
     }
   }
@@ -263,7 +397,8 @@
     save(); notify();
   }
   function onTalk(npcId) { process({ type: 'talk', npcId: Number(npcId) }); }
-  function onKill(kind) { process({ type: 'kill', kind: Number(kind) }); }
+  function onKill(kind) { state.lastKillKind = Number(kind); process({ type: 'kill', kind: Number(kind) }); }
+  function onGameEnter() { process({ type: 'gameenter' }); }
   function onUse(itemId) { process({ type: 'use', itemId: Number(itemId) }); }
   function onDie() { process({ type: 'die' }); }
   function onMapChange(mapId) { state.mapId = Number(mapId); process({ type: 'mapchange', mapId: Number(mapId) }); }
@@ -331,13 +466,15 @@
   }
 
   window.MQuests = {
-    accept: accept, abandon: abandon, onTalk: onTalk, onKill: onKill, onUse: onUse, onDie: onDie, onMapChange: onMapChange,
+    accept: accept, abandon: abandon, onTalk: onTalk, onKill: onKill, onUse: onUse, onDie: onDie, onMapChange: onMapChange, onGameEnter: onGameEnter,
     tracker: currentTracker, trackerOf: trackerOf, statusOf: statusOf, setTracked: setTracked,
     state: state, notify: notify
   };
 
   // 新玩家自動接任務 #1（如未接過亦未完成）
   setTimeout(function () {
+    onGameEnter();
+    Object.keys(state.active).forEach(function (id) { ensureHunt(Number(id)); });
     if (!Object.keys(state.active).length && !state.completed[1]) accept(1);
   }, 900);
 })();

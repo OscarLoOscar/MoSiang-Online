@@ -2,10 +2,39 @@ if(typeof npcData!=='undefined'&&!npcData.actors.some(a=>a.id===250)){
  const donor=npcData.actors.find(a=>a.id===79)||npcData.actors[0];
  npcData.actors.push({name:'香香',id:250,kind:22,x:103.2,z:115.2,yaw:315,scale:donor.scale,ref:donor.ref,text:['後生可畏。去成衣舖探訪袁裁縫，記得帶一件土布頭飾。']});
 }
+if(typeof npcData!=='undefined'){
+ const donor=npcData.actors.find(a=>a.id===81)||npcData.actors[0];
+ const extras=[
+  [2017,'蘭州',30,8303,9403,0],[1032,'山河譜-玉門關',31,10108,20387,0],[1033,'山河譜-鳴沙山',31,5073,20124,165],
+  [1034,'山河譜-塔爾寺',31,15709,4660,135],[1091,'山河譜-長安',31,6941,10675,45],[1106,'山河譜-敦煌',31,8400,41900,0],
+  [225,'旗幟',68,10500,8680,250],[258,'旗幟',65,4950,10170,55],[289,'演武場牌匾',38,5013,10321,270],
+  [157,'旗幟點',66,4950,10170,55],[162,'旗幟點',67,4950,10170,55],[167,'旗幟點',69,10500,8680,250],[172,'旗幟點',70,10500,8680,250],
+  [622,'南戴河-戰爭A區',31,11000,7700,0],[624,'南戴河-戰爭B區',31,11500,7700,0],[626,'南戴河-戰爭C區',31,12000,7700,0],
+  [1169,'次元的迷路',88,13200,8000,350]
+ ];
+ for(const [id,name,kind,sx,sz,yaw] of extras){
+  if(npcData.actors.some(a=>a.id===id))continue;
+  npcData.actors.push({name,id,kind,x:sx*0.012,z:sz*0.012,yaw,scale:kind===31||kind===88?1.1:0.7,ref:donor.ref,prop:true,warp:kind===31||kind===88,text:[name]});
+ }
+}
+if(typeof npcData!=='undefined'&&window.LZ_MAP&&window.LZ_MAP!==17)npcData.actors=[];
+if(typeof spawns!=='undefined'&&window.LZ_MAP&&window.LZ_MAP!==17)spawns.length=0;
 function createNPCs(){
  const meshes=[],people=[],menu=document.querySelector('#people');
- for(const actor of [...npcData.actors,...spawns]){
-  if(actor.monster)actor.name=(beasts[actor.kind]||{}).name||('任務怪 '+actor.kind);
+ function nudge(actor){
+  if(typeof walls==='undefined'||walls.clear(actor.x,actor.z))return;
+  for(let r=0.6;r<=6;r+=0.6)for(let a=0;a<12;a++){
+   const x=actor.x+Math.cos(a*Math.PI/6)*r,z=actor.z+Math.sin(a*Math.PI/6)*r;
+   if(walls.clear(x,z)){actor.x=x;actor.z=z;return;}
+  }
+ }
+ function add(actor){
+  if(people.some(p=>p.actor===actor||(actor.monster&&p.actor.monster&&p.actor.id===actor.id)))return actor;
+  if(actor.prop)nudge(actor);
+  if(actor.monster){
+   const spec=(typeof MoxiangWorld!=='undefined'&&MoxiangWorld.monster)?MoxiangWorld.monster(actor.kind):null;
+   actor.name=(spec&&spec.n)||(beasts[actor.kind]||{}).name||('任務怪 '+actor.kind);
+  }
   const {x,z,name,scale,yaw,ref}=actor;
   const data=actor.monster?(beasts[actor.kind]||beasts[1]):npcData.models[ref],group=new THREE.Group();
   group.position.set(x,elevation(x,z),z);
@@ -44,10 +73,12 @@ function createNPCs(){
   if(actor.monster)label.classList.add('beast');
   label.onclick=()=>visit(actor);
   document.querySelector('#stage').append(label);
-  actor.option=new Option(actor.monster?'討伐 · '+name:name,actor.id);
+  actor.option=new Option(actor.monster?'討伐 · '+name:name,actor.monster?actor.id:actor.id);
   menu.add(actor.option);
   people.push({actor,group,data,label,top:new THREE.Vector3(x,group.position.y+height*.012*scale+.28,z)});
+  return actor;
  }
+ for(const actor of [...npcData.actors,...spawns])add(actor);
  menu.onchange=()=>{
   const chosen=people.find(p=>p.actor.id===Number(menu.value));
   if(chosen)visit(chosen.actor);
@@ -84,5 +115,5 @@ function createNPCs(){
    }
   }
  }
- return {meshes,update};
+ return {meshes,update,add};
 }

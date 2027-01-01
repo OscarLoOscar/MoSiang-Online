@@ -83,8 +83,10 @@
     if (isMerchant) extras.push(['【交易】買賣物品', function () { talk.hidden = true; if (typeof openShop === 'function') openShop(actor); }]);
     if (actor.id === 270 && window.MSkills) extras.push(['【演武場】修練武功／武功展示', function () { closeTalk(); MSkills.openShowcase(MSkills.activeSchool()); }]);
     if (actor.id === 75 && window.MSkills) extras.push(['【武功祕笈】睇全部武功一覽', function () { closeTalk(); MSkills.openShowcase('sword'); }]);
-    if (actor.id === 79) extras.push(['【錢莊】存放物品', function () { toast('錢莊／倉庫離線 demo 未開放（原本係存取物品功能）'); }]);
-    if (actor.id === 235) extras.push(['【寵物】寵物系統', function () { toast('寵物系統離線 demo 未開放'); }]);
+    if (actor.id === 79 && window.MSys) extras.push(['【錢莊】存放／取出物品', function () { MSys.openBank(); }]);
+    if (actor.id === 235 && window.MSys) extras.push(['【寵物】召喚寵物', function () { MSys.summonPet(1); }]);
+    if (actor.id === 71 && window.MSys) extras.push(['【合成】用揹包材料合成', function () { MSys.mixFromBag(); }]);
+    extras.push(['【擺攤】開設攤位', function () { if (window.MSys) MSys.openStall(); }]);
     if (window.MQuests && window.MHud && MHud.openQuestLog) extras.push(['【任務日誌】睇任務／接取', function () { talk.hidden = true; MHud.openQuestLog(); }]);
     extras.forEach(function (ex) {
       var b = doc.createElement('button');
@@ -125,6 +127,7 @@
     if (!a) return;
     cancelRoute();
     try { player.rotation.y = Math.atan2(player.position.x - a.x, player.position.z - a.z); } catch (e) {}
+    if (a.warp && window.MPortals && MPortals.travel) { MPortals.travel(a.id); return; }
     openDialog(a);
   };
   // 對外 API（測試／其他模組）

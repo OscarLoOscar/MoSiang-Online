@@ -3,8 +3,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw
 
-def extras(get,tex,url,enc,world,get_index):
-    root=Path.home()/'Downloads/客户端/resource/map/17.ttb'
+def extras(get,tex,url,enc,world,get_index,map_id=17):
+    root=Path.home()/f'Downloads/客户端/resource/map/{map_id}.ttb'
     grid=np.fromfile(root,'<u2',1024**2,offset=8).reshape(1024,1024)
     assert grid.max()==1
     mask=Image.fromarray(grid.astype('B')).resize((6144,6144),Image.Resampling.NEAREST)
@@ -20,7 +20,10 @@ def extras(get,tex,url,enc,world,get_index):
             draw.polygon(list(map(tuple,tri[:,[0,2]]*.12)),2)
     world['blocked']=enc(np.packbits(np.asarray(mask)>0).tobytes())
     parts={}
-    rows=get('17.map').decode('latin1').split('GX_OBJECT')[1].split('}')[0].splitlines()[2:]
+    raw=get(f'{map_id}.map').decode('latin1')
+    if 'GX_OBJECT' not in raw:
+        print('no objects', map_id); return
+    rows=raw.split('GX_OBJECT')[1].split('}')[0].splitlines()[2:]
     for row in rows:
         key,_,*values=row.lower().split()
         if key.endswith('.chr'):key=get(key).split()[1].decode().lower()
@@ -50,7 +53,7 @@ def extras(get,tex,url,enc,world,get_index):
                 found=True
             o+=8+int(u(o,1)[0])
         assert found,key
-    assert len(rows)==137
+    print('objects', map_id, len(rows))
     for name,arrays in parts.items():
         if name.startswith("bamboo_branch_"):name="bamboo_branch.tif"
         im=tex(name)

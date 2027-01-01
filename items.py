@@ -25,11 +25,25 @@ sys.path.insert(0,str(Path.cwd()))
 import rig
 poses={}
 for name in ['m001.anm','m002.anm','m003.anm']:
- poses[name]=rig.pose(rig.read_anm(get(name)),True)[34]@np.linalg.inv(rig.bones[34][2])
+ animation=rig.read_anm(get(name))
+ pose=poses[name]=rig.pose(animation,True)
+ tracks={track['name']:track for track in animation['tracks']}
+ # The original body baker stops at the feet. Continue down the garment chains.
+ for bone in range(43,95):
+  label,parent,bind=rig.bones[bone]
+  local=np.tile(np.linalg.inv(rig.bones[parent][2])@bind,(len(pose[0]),1,1))
+  track=tracks.get(label,{})
+  if track.get('rotations'):
+   local[:,:3,:3]=rig.Rotation.from_quat([q['quaternion'] for q in track['rotations']]).inv().as_matrix()
+  if track.get('positions'):
+   local[:,:3,3]=[q['position'] for q in track['positions']]
+  pose[bone]=pose[parent]@local
 os.chdir(root)
-def weapon(id):
+def equipment(id,slot):
  b=get(f'{id}.mod')
  o=32+1452*b[8]
+ while struct.unpack_from('<I',b,o)[0]<1000:
+  o+=struct.unpack_from('<I',b,o)[0]+8
  n,_,_,d,_,_,g=struct.unpack_from('<7I',b,o+328)
  v=np.frombuffer(b,'<f',3*n,o+376).reshape(n,3)
  uv=np.frombuffer(b,'<f',2*n,o+376+12*n)
@@ -41,8 +55,23 @@ def weapon(id):
   j+=28+6*h[2]+8*h[5]
  assert max(ids)<n
  frames={}
- for name,transforms in poses.items():
-  xyz=(transforms@np.c_[v,np.ones(n)].T)[:,:3].transpose(0,2,1)
+ for name,pose in poses.items():
+  if slot in ('衣服','鞋'):
+   assert b[0]==1 and struct.unpack_from('<I',b,j)[0]==n
+   xyz=np.zeros((len(pose[0]),n,3))
+   for i in range(n):
+    count,start=struct.unpack_from('<BI',b,j+12+5*i)
+    total=0
+    for r in range(start,start+count):
+     bone,w,x,y,z=struct.unpack_from('<I4f',b,j+12+5*n+32*r)
+     xyz[:,i]+=w*(pose[bone]@[x,y,z,1])[:,:3]
+     total+=w
+    assert abs(total-1)<.001
+  else:
+   bone=7 if slot=='頭飾' else 34
+   transforms=pose[bone]@np.linalg.inv(rig.bones[bone][2])
+   xyz=(transforms@np.c_[v,np.ones(n)].T)[:,:3].transpose(0,2,1)
+  assert np.isfinite(xyz).all()
   frames[name]=base64.b64encode(xyz.astype('<f').tobytes()).decode()
  tex=Path(b[192:320].split(b'\0')[0].decode()).stem.lower()+'.dds'
  return dict(uv=uv.tolist(),ids=ids,frames=frames,texture=png(Image.open(io.BytesIO(get(tex))).convert('RGBA')))
@@ -54,6 +83,11 @@ for merchant,stock in [(71,[11000,11050,15000,15050,17000,17050]),(72,[23000,230
   im=Image.open(C/'2d'/Path(sheets[sheet][1]).name).crop((x,y,X,Y))
   slot={5:'武器',2:'衣服',6:'頭飾',4:'鞋'}.get(int(r[31]),{29000:'護腕',31000:'腰帶',33000:'戒指'}.get(id))
   item=dict(id=id,name=r[1],merchant=merchant,slot=slot,buy=int(r[5]),sell=int(r[6]),icon=png(im))
-  if slot=='武器':item['mesh']=weapon(id)
+  if slot in ('武器','衣服','鞋','頭飾'):item['mesh']=equipment(id,slot)
+  if slot:
+   fields={'hp':13,'mp':14,'stamina':15,'min':33,'max':34,'defense':43,'strength':9,'agility':10,'vitality':12}
+   item['bonus']={key:int(r[i]) for key,i in fields.items() if int(r[i])}
+  else:
+   item['restore']={'pool':'mp' if int(r[52]) else 'hp','flat':int(r[50])+int(r[52]),'ratio':float(r[51])}
   catalog[id]=item
 (root/'items-data.js').write_text('const catalog='+json.dumps(catalog,ensure_ascii=False))

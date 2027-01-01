@@ -94,3 +94,28 @@ assert(!restored.state.gear['武器']);
 const full=inventory(catalog,()=>({getItem:()=>save,setItem:()=>{throw Error()}}));
 assert(full.change('buy',8000,74));
 assert.deepEqual(full.state,restored.state);
+const legacy={silver:148000,bag:{11000:1,23000:1},gear:{武器:11000,衣服:23000}};
+save=JSON.stringify(legacy);
+const hero=inventory(catalog,storage);
+assert.deepEqual(hero.state,{...legacy,hp:800,mp:300});
+const act=(op,id)=>assert.equal(hero.change(op,id,catalog[id].merchant),'');
+for(const id of [23050,25000,25050,27000,27050]){
+ act('buy',id);act('equip',id);
+}
+const stats=()=>hero.stats(hero.state.gear);
+assert.equal(stats().defense,19);
+assert.equal(stats().hp,1272);
+assert.equal(stats().mp,684);
+assert.equal(stats().min,19);
+assert.equal(stats().stamina,114);
+for(const id of [8000,8003,8006,8007,8008])act('buy',id);
+act('use',8000);assert.equal(hero.state.hp,900);
+act('use',8003);assert.equal(hero.state.hp,1272);
+assert(hero.change('use',8006));assert.equal(hero.state.bag[8006],1);
+act('use',8007);assert.equal(hero.state.mp,400);
+act('use',8008);assert.equal(hero.state.mp,684);
+assert.deepEqual(inventory(catalog,storage).state,hero.state);
+for(const id of [23050,25050,27050])act('equip',id);
+assert.equal(hero.state.hp,1200);assert.equal(hero.state.mp,600);
+assert.equal(stats().defense,0);
+assert.deepEqual(inventory(catalog,storage).state,hero.state);

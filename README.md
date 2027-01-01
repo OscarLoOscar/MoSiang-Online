@@ -18,6 +18,12 @@ Run `python3 npc.py` with NumPy, SciPy and Pillow to rebuild npc-data.js. It rea
 
 Run python3 items.py from this directory before starting or testing. It uses the sibling moxiang-3d rig.py and source-samples, the existing character index and decoded itemlist, image_item_path and image_path tables, plus the local client's 2D sheets and character.pak. Generated items-data.js is local only.
 
-NPCs 71–74 offer a curated starter selection, using itemlist columns 5 and 6 (zero-based) for purchase and resale. The offline starting balance is 50,000. Equipped items remain counted in the bag. Weapons use the original Bone_R attachment in the three movement clips. Other equipment records slot selection only. Medicines can be traded, not consumed.
+NPCs 71–74 offer a curated starter selection, using itemlist columns 5 and 6 (zero-based) for purchase and resale. The offline starting balance is 50,000. Equipped items remain counted in the bag. Weapons use the original Bone_R attachment in the three movement clips. Clothes and shoes replace the base geometry with skinned MOD meshes. Headwear follows Bip01 Head. Accessories affect stats only.
 
 The browser stores silver, quantities and equipped IDs in localStorage under mosiang.lanzhou.inventory.v1 on each transaction. Keep the same browser profile and URL. File URL storage may vary by browser. Blocked storage disables transactions.
+
+## Attributes and recovery
+
+The offline demo starts at HP 800/1200 and MP 300/600 so recovery is immediately testable. Legacy saves receive those current values when missing. Gear bonuses are computed from equipped IDs on load, never added to the stored base. Removing gear clamps current pools without granting healing on re-equip.
+
+Base stats and the field interpretation are prototype choices. Zero-based itemlist columns 9, 10, 12–15, 33–34 and 43 map to strength, agility, vitality, HP, MP, stamina, attack range and defense. This is a subset of item fields, not a verified combat formula. Recovery uses flat HP (50), rounded percentage of maximum HP (51), or flat MP (52). At full capacity the item stays in the bag. There is no combat or spell expenditure yet.

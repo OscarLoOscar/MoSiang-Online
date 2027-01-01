@@ -1,6 +1,14 @@
 function inventory(catalog,storage){
  const key='mosiang.lanzhou.inventory.v1';
- let state={silver:50000,bag:{},gear:{}};
+ const initial={hp:800,mp:300};
+ function stats(gear){
+  const values={hp:1200,mp:600,stamina:100,min:5,max:8,defense:0,strength:10,agility:10,vitality:10};
+  for(const id of Object.values(gear)){
+   for(const [key,value] of Object.entries(catalog[id].bonus))values[key]+=value;
+  }
+  return values;
+ }
+ let state={silver:50000,bag:{},gear:{},...initial};
  try{
   const raw=storage().getItem(key);
   if(raw){
@@ -8,9 +16,14 @@ function inventory(catalog,storage){
    if(!Number.isSafeInteger(saved.silver)||saved.silver<0||
       !Object.entries(saved.bag).every(([id,n])=>catalog[id]?.id===Number(id)&&Number.isSafeInteger(n)&&n>0)||
       !Object.entries(saved.gear).every(([slot,id])=>catalog[id]?.slot===slot&&saved.bag[id]))throw Error();
+   const limits=stats(saved.gear);
+   for(const pool of ['hp','mp']){
+    if(!(pool in saved))saved[pool]=initial[pool];
+    if(!Number.isSafeInteger(saved[pool])||saved[pool]<0||saved[pool]>limits[pool])throw Error();
+   }
    state=saved;
   }
- }catch{return {state,error:'無法讀取存檔，已暫停交易以保留原檔。'};}
+ }catch{return {state,stats,error:'無法讀取存檔，已暫停交易以保留原檔。'};}
  function change(op,id,merchant){
   const item=catalog[id],next=structuredClone(state);
   const {bag,gear}=next,n=bag[id]||0;
@@ -27,11 +40,18 @@ function inventory(catalog,storage){
    next.silver+=item.sell;
   }else if(op==='equip'&&item.slot){
    if(worn)delete gear[item.slot];else gear[item.slot]=id;
+   const limits=stats(gear);
+   for(const pool of ['hp','mp'])next[pool]=Math.min(next[pool],limits[pool]);
+  }else if(op==='use'&&item.restore){
+   const {pool,flat,ratio}=item.restore,limit=stats(gear)[pool];
+   if(next[pool]>=limit)return pool.toUpperCase()+' 已滿，未消耗物品';
+   next[pool]=Math.min(limit,next[pool]+flat+Math.round(limit*ratio));
+   if(n===1)delete bag[id];else bag[id]--;
   }else return '無法使用';
   try{storage().setItem(key,JSON.stringify(next));}
   catch{return '存檔失敗，本次操作已取消';}
   Object.assign(state,next);
   return '';
  }
- return {state,change};
+ return {state,stats,change};
 }

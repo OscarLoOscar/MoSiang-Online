@@ -20,3 +20,5 @@
 #shop button{padding:8px;cursor:pointer}
 #shop button:hover{border-color:var(--gold);color:#ffda8d}
 @media(max-width:760px){#shop article{display:block}#shop section{max-height:32vh}nav{flex-wrap:wrap}#shop{padding:12px}}
+#stats,#vitals{font-size:13px;color:#e9d9a9;font-variant-numeric:tabular-nums;line-height:1.8}
+#stats{margin-top:14px;padding:10px;background:#0c1b19;border-left:2px solid var(--gold)}

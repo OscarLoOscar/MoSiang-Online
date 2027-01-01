@@ -16,7 +16,7 @@ function exchange(state,mob,stats,now,random=Math.random){
  const rec=state.encounters[mob.id]={hp:hp-hit};
  if(rec.hp)return {hit,taken};
  rec.until=now+30000;
- const loot=roll(0,1)?8000:8007;
+ const loot=roll(0,1)?8007:8000;
  state.bag[loot]=(state.bag[loot]||0)+1;
  state.xp+=spec.xp;state.silver+=spec.coins;
  return {hit,taken,loot};

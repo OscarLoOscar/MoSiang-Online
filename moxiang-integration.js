@@ -79,7 +79,7 @@
     hint.textContent = '共 ' + maps.length + ' 張地圖 · ' + W.world.portals.length + ' 條傳送點 · ' + W.world.npcs.length + ' 個 NPC 擺位 · ' + W.monsters.length + ' 隻怪物';
     body.innerHTML = '<div class="mx-stack">' + maps.map(function (m) {
       var ps = W.portalsFrom(m.id), ns = W.npcsInMap(m.id);
-      var plist = ps.map(function (p) { return '<div>→ ' + esc(p.to_map) + ' (#' + p.to_map_id + ') 由 (' + p.from_xy.join(',') + ') 去 (' + p.to_xy.join(',') + ') · 傳送點 #' + p.id + '</div>'; }).join('') || '<div class="mx-meta">冇出發傳送點</div>';
+      var plist = ps.map(function (p) { return '<div>→ ' + esc(p.to_map) + ' (#' + p.to_map_id + ') 由 (' + p.from_xy.join(',') + ') 去 (' + p.to_xy.join(',') + ') · 傳送點 #' + p.id + (p.from_map_id === 17 ? ' <button type="button" data-travel="' + p.id + '" style="padding:1px 8px;font-size:11px">傳送到此</button>' : '') + '</div>'; }).join('') || '<div class="mx-meta">冇出發傳送點</div>';
       var nlist = ns.map(function (n) { return '<div>' + esc(n.template_name || n.template_id) + ' · ' + esc(n.label || n.template_name) + ' @ (' + n.x + ',' + n.y + ')</div>'; }).join('') || '<div class="mx-meta">冇 NPC</div>';
       return '<details class="mx-card"><summary><b>' + esc(m.name || ('map ' + m.id)) + '</b> <span class="mx-meta">#' + m.id + ' · ' + esc(m.kind || '—') + ' · ' + ps.length + ' 傳送點 · ' + ns.length + ' NPC</span></summary><div class="mx-meta" style="margin-top:6px">傳送點</div>' + plist + '<div class="mx-meta" style="margin-top:6px">NPC</div>' + nlist + '</details>';
     }).join('') + '</div>';

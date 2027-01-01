@@ -37,6 +37,7 @@
         '<div class="mh-row1"><span class="mh-power">戰鬥力 <b id="mhPower">0</b></span><span class="mh-silver" id="mhSilver">0 兩</span></div>' +
         '<div class="mh-bar hp"><i id="mhHpBar"></i><span id="mhHpText"></span></div>' +
         '<div class="mh-bar mp"><i id="mhMpBar"></i><span id="mhMpText"></span></div>' +
+        '<div class="mh-bar xp"><i id="mhXpBar"></i><span id="mhXpText"></span></div>' +
         '<div class="mh-badges"><span class="mh-lv" id="mhLv">Lv.1</span><span class="mh-peace">和平</span><span class="mh-vip">VIP</span><span class="mh-buff">BUFF X0</span></div>' +
       '</div>' +
     '</div>' +
@@ -74,7 +75,14 @@
     $('mhHpText').textContent = 'HP ' + s.hp + ' / ' + st.hp;
     $('mhMpBar').style.width = Math.max(0, Math.min(100, s.mp / st.mp * 100)) + '%';
     $('mhMpText').textContent = 'MP ' + s.mp + ' / ' + st.mp;
-    $('mhLv').textContent = 'Lv.' + levelOf(s);
+    if (window.MProg) {
+      var info = MProg.info(s.xp || 0);
+      $('mhLv').textContent = 'Lv.' + info.level;
+      if ($('mhXpBar')) $('mhXpBar').style.width = Math.max(0, Math.min(100, info.progress * 100)) + '%';
+      if ($('mhXpText')) $('mhXpText').textContent = 'EXP ' + info.into + ' / ' + info.need;
+    } else {
+      $('mhLv').textContent = 'Lv.' + levelOf(s);
+    }
     var potions = 0;
     for (var id in s.bag) { if (catalog[id] && catalog[id].restore) potions += s.bag[id]; }
     var pc = $('mhPotionCount'); if (pc) pc.textContent = '×' + potions;
@@ -89,6 +97,23 @@
       return;
     }
     if (!Q) { body.innerHTML = '<div class="mh-qname">任務</div>未載入任務資料。'; return; }
+    if (window.MQuests) {
+      var tr = MQuests.tracker();
+      if (tr) {
+        var stepsHtml = (tr.steps || []).map(function (st) {
+          var cur = st.n === tr.subN;
+          return '<div class="mh-qsub' + (cur ? ' on' : '') + '">' + (cur ? '▸ ' : (st.done ? '✓ ' : '· ')) + esc(st.title) + '</div>';
+        }).join('');
+        body.innerHTML = '<div class="mh-qname">任務 #' + tr.id + ' · ' + esc(tr.title) + '</div>' + stepsHtml +
+          (tr.progress ? '<div class="mh-qdesc" style="color:#ffd98a">進度：' + esc(tr.progress) + '</div>' : '') +
+          (tr.npcHint ? '<div class="mh-qdesc">' + esc(tr.npcHint) + '</div>' : '') +
+          (tr.desc ? '<div class="mh-qdesc">' + esc(tr.desc) + '</div>' : '') +
+          '<button type="button" class="mh-qmore" data-mh="quest">任務日誌／接取任務（已完成 ' + Object.keys(MQuests.state.completed).length + '）</button>';
+        return;
+      }
+      body.innerHTML = '<div class="mh-qname">任務</div>未有進行中任務<br><button type="button" class="mh-qmore" data-mh="quest">開啟任務日誌接取任務</button>';
+      return;
+    }
     var q = Q.get(trackedQuest);
     if (!q || !q.subquests || !q.subquests.length) { body.innerHTML = '<div class="mh-qname">任務</div>暫無追蹤任務，按「任務」揀一個。'; return; }
     if (trackedSub >= q.subquests.length) trackedSub = 0;
@@ -100,6 +125,7 @@
       (sub && sub.desc ? '<div class="mh-qdesc">' + esc(sub.desc) + '</div>' : '') +
       '<button type="button" class="mh-qmore" data-mh="quest">任務日誌（全部 ' + Q.all().length + ' 個）</button>';
   }
+  doc.addEventListener('mh-quest', function () { try { renderQuestTracker(); } catch (e) {} });
   hud.querySelector('.mh-qtabs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-mhq]'); if (!b) return;
     questTab = b.getAttribute('data-mhq');
@@ -145,6 +171,7 @@
     if (error) { toast(name + '：' + error); return false; }
     refresh();
     updateHud();
+    if (op === 'use' && window.MQuests && MQuests.onUse) { try { MQuests.onUse(Number(id)); } catch (e) {} }
     var label = { buy: '買入', sell: '出售', equip: '裝備／卸下', use: '服用' }[op] || op;
     toast(name + ' · ' + label + ' 成功 · 已存檔');
     return true;
@@ -202,6 +229,23 @@
     if (!d.open) d.showModal();
   }
 
+  // ---------- 商人距離檢查 ----------
+  function actorById(id) {
+    try {
+      for (var i = 0; i < npcs.meshes.length; i++) {
+        var a = npcs.meshes[i].userData && npcs.meshes[i].userData.actor;
+        if (a && a.id === Number(id)) return a;
+      }
+    } catch (e) {}
+    return null;
+  }
+  function nearMerchant(id) {
+    var a = actorById(id);
+    if (!a || typeof player === 'undefined') return true; // 搵唔到 actor 時容許（安全 fallback）
+    return Math.hypot(a.x - player.position.x, a.z - player.position.z) <= 3.6;
+  }
+  function nearAnyMerchant() { return MERCHANTS.some(function (m) { return nearMerchant(m.id); }); }
+
   // ---------- 商城（買入／賣出） ----------
   var mallMerchant = 71, mallTab = 'buy';
   function openMall() {
@@ -220,7 +264,9 @@
           return '<button type="button" data-merch="' + m.id + '" class="' + (mallMerchant === m.id ? 'on' : '') + '">' + esc(m.short) + ' · ' + esc(m.kind) + '</button>';
         }).join('') + '</div>';
         var m = merchantOf(mallMerchant);
-        html += '<div class="mh-sec">' + esc(m.full) + ' — 貨品（買入即時存檔；左鍵買入）</div>';
+        var nearNow = nearMerchant(mallMerchant);
+        html += '<div class="mh-sec">' + esc(m.full) + ' — 貨品 ' +
+          (nearNow ? '<span style="color:#9fe3a8">（已在商人附近，可以買賣）</span>' : '<span style="color:#f0c674">（要行近商人先交易）</span> <button type="button" data-goto-merchant="' + m.id + '" style="padding:2px 10px;font-size:11px">前往' + esc(m.short) + '（自動行近）</button>') + '</div>';
         var rows = Object.keys(catalog).filter(function (id) { return catalog[id].merchant === mallMerchant; }).map(function (id) { return itemRow(id, { buy: true, showStock: true }); }).join('');
         html += '<div class="mh-items">' + rows + '</div>';
       } else {
@@ -235,8 +281,26 @@
       var t = e.target.closest('[data-mtab]'); if (t) { mallTab = t.getAttribute('data-mtab'); render(); return; }
       var m = e.target.closest('[data-merch]'); if (m) { mallMerchant = Number(m.getAttribute('data-merch')); mallTab = 'buy'; render(); return; }
       if (e.target.closest('[data-open-bag]')) { d.close(); openBag(); return; }
+      var go = e.target.closest('[data-goto-merchant]');
+      if (go) {
+        var mid = Number(go.getAttribute('data-goto-merchant'));
+        var actor = null;
+        try { for (var i = 0; i < npcs.meshes.length; i++) { var a = npcs.meshes[i].userData && npcs.meshes[i].userData.actor; if (a && a.id === mid) { actor = a; break; } } } catch (err) {}
+        if (!actor) { toast('搵唔到商人'); return; }
+        d.close();
+        if (typeof visit === 'function') visit(actor); else { player.position.x = actor.x; player.position.z = actor.z; }
+        toast('自動前往 ' + actor.name + '，到咗按「交易」或者再開商城');
+        return;
+      }
       var b = e.target.closest('[data-op]'); if (!b) return;
-      if (doOp(b.getAttribute('data-op'), b.getAttribute('data-id'))) render();
+      var op = b.getAttribute('data-op'), itemId = Number(b.getAttribute('data-id'));
+      if (op === 'buy') {
+        var needMerchant = catalog[itemId] && catalog[itemId].merchant;
+        if (!nearMerchant(needMerchant)) { var mm = merchantOf(needMerchant); toast('要先行近「' + (mm ? mm.short : '商人') + '」先可以買 — 按上面「前往」自動行近'); return; }
+      } else if (op === 'sell') {
+        if (!nearAnyMerchant()) { toast('要行近任何一位商人（老鐵匠／袁裁縫／袁大娘／許善人）先可以賣'); return; }
+      }
+      if (doOp(op, itemId)) render();
     };
     render();
     if (!d.open) d.showModal();
@@ -252,8 +316,11 @@
         var subs = qq.subquests.map(function (s) {
           return '<div class="mh-sub">子任務 ' + s.n + '：' + esc(s.title || '—') + (s.desc ? '<br><span style="color:#cfc8b2">' + esc(s.desc) + '</span>' : '') + '</div>';
         }).join('');
+        var status = window.MQuests ? MQuests.statusOf(qq.id) : '';
+        var badge = status === 'done' ? '<span class="badge pass" style="float:right;margin-left:4px">已完成</span>' : status === 'active' ? '<span class="badge warn" style="float:right;margin-left:4px">進行中</span>' : '';
+        var acceptBtn = status === '' ? '<button type="button" data-accept="' + qq.id + '" style="float:right;padding:2px 8px;font-size:11px;border-color:#e5b567;color:#ffe3a3">接取</button>' : '';
         return '<div class="mh-quest-card"><h4>任務 #' + qq.id + ' · ' + esc(qq.subquests[0] && qq.subquests[0].title || '') +
-          ' <button type="button" data-track="' + qq.id + '" style="float:right;padding:2px 8px;font-size:11px">追蹤</button></h4>' + subs + '</div>';
+          ' ' + acceptBtn + '<button type="button" data-track="' + qq.id + '" style="float:right;padding:2px 8px;font-size:11px;margin-left:4px">追蹤</button>' + badge + '</h4>' + subs + '</div>';
       }).join('');
       return { html: cards || '<div class="mh-empty">搵唔到任務</div>', list: list };
     }
@@ -277,9 +344,19 @@
       if (meta) meta.textContent = q ? '搵到 ' + c.list.length + ' 個任務' : '顯示前 12 個（共 ' + Q.all().length + ' 個任務、1,460 個子任務）';
     };
     body.onclick = function (e) {
+      var ac = e.target.closest('[data-accept]');
+      if (ac) {
+        var aid = Number(ac.getAttribute('data-accept'));
+        if (window.MQuests && MQuests.accept(aid)) { if (MQuests.setTracked) MQuests.setTracked(aid); renderQuestTracker(); }
+        var qv = body.querySelector('.mh-search') ? body.querySelector('.mh-search').value.trim() : '';
+        var c2 = cardsHtml(qv);
+        var le = body.querySelector('.mh-quest-list'); if (le) le.innerHTML = c2.html;
+        return;
+      }
       var b = e.target.closest('[data-track]'); if (!b) return;
       trackedQuest = Number(b.getAttribute('data-track')); trackedSub = 0;
       try { localStorage.setItem('mh.trackedQuest', String(trackedQuest)); } catch (err) {}
+      if (window.MQuests && MQuests.setTracked) MQuests.setTracked(trackedQuest);
       renderQuestTracker(); d.close(); toast('已追蹤任務 #' + trackedQuest);
     };
     render('');

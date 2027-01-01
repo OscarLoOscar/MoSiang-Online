@@ -210,6 +210,13 @@ li{margin:2px 0}
     ['商城買賣、背包、裝備','✅ 4 店買入＋賣出 tab；背包可裝備／卸下／服用／出售；全部自動存檔 localStorage'],
     ['原版物品中文說明','✅ 商城、背包、NPC 交易對話框都顯示 MoxiangData 原版說明'],
     ['技能施放＋武功技能展示','✅ 底部 5 格技能快捷欄（快捷鍵 1–5）＋「武功展示」dialog：6 流派切換、每流派 5 招基礎＋真（共 60 技能）有原版說明／`.beff` 動畫名／內力／冷卻／威力／熟練層數；可即場「施放」，3D／2D 共用 FX、傷害、掉落、熟練升級；3D 施放會播由 character.pak 抽出嘅原版 ANM 動作（motions.py 烘成 skill-clips.js：劍 M_gum_01–04、拳 M_kwon_01–04，共 7 段，其他流派暫借用）'],
+    ['任務可遊玩（quests.js）','✅ 任務 DSL 引擎：自動接任務 #1「收集兰州城外石珠」→ 搵無情(77) → 搵老鐵匠(71) → 打怪 75% 掉石珠(121) 儲 10 粒 → 返老鐵匠交任（+7000 兩＋60 經驗＋升級）；支援 @TALKTONPC／@HUNT／@COUNT／@USEITEM、*STARTSUB／*TAKE/GIVEQUESTITEM／*TAKEMONEY／*TAKEEXP／*ENDQUEST；任務日誌可「接取」／「追蹤」'],
+    ['傳送點（portals.js）','✅ 蘭州 32 個 mapchange 傳送點：3D 青色光圈＋光柱、2D 藍菱形＋目的地名；行近有提示；「世界」頁每個傳送點有「傳送到此」快速移動（其他地圖 3D 未載入）'],
+    ['原版技能數值／真技／演武場','✅ 威力倍率用 skilllist c70–c81 12 層表（×0.6 校準）、內力消耗用 c43–c54 12 層表；真技要基礎招式練到 12 層先領悟（未領悟擋住）；展示頁有「演武場修練 100 兩 +1 層」'],
+    ['音效／特效資料（skill-fx.js）','✅ 由 60 個招式 .beff 抽 SOUNDNUM／OBJECTNAME／MOTION：22 個原版 wav 複製到 audio/ 施放時播放；展示卡列出特效模型（如 eff_ex_critical1_2.chx）；.chx 模型 3D 渲染仍未做'],
+    ['等級／經驗表（progression.js）','✅ 用 characterexppoint 頭 60 級表計 Lv／EXP%，HUD 加咗 EXP 條；升級有提示'],
+    ['2D 招式動作','✅ 2D 施放時頭像向目標衝刺＋三圈旋轉刀光（跟流派顏色）＋招式動作名'],
+    ['商城行近商人（A14）','✅ 商城買賣要行近對應商人；每間店有「前往（自動行近）」掣，行近後照可買賣；NPC 交易流程保留'],
     ['2D／3D 切換','✅ header「切換 2D／3D」掣：2D 用 Canvas 2D 俯視 mini.png 蘭州地圖畫玩家／NPC／怪物，同 3D 共用 player＋walls＋routeTo，所以 2D 一樣行得、唔穿牆、照樣打怪／對話／買賣']
   ];
   $('hudTable').querySelector('tbody').innerHTML=hudRows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('');

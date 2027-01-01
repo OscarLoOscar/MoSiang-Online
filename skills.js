@@ -58,7 +58,15 @@
   function addXp(id) {
     var p = prog[id] || (prog[id] = { xp: 0, layer: 1 });
     p.xp++;
-    if (p.layer < 12 && p.xp % 5 === 0) { p.layer++; toast('「' + (skillIndex[id] ? skillIndex[id].n : id) + '」熟練度提升！第 ' + p.layer + ' 層（威力 +4%）'); }
+    if (p.layer < 12 && p.xp % 5 === 0) {
+      p.layer++;
+      var nm = skillIndex[id] ? skillIndex[id].n : id;
+      toast('「' + nm + '」熟練度提升！第 ' + p.layer + ' 層');
+      if (p.layer === 12 && skillIndex[id] && !skillIndex[id].isTrue) {
+        var tr = schoolBranches[skillIndex[id].school] && schoolBranches[skillIndex[id].school][skillIndex[id].branch];
+        setTimeout(function () { toast('「' + nm + '」已達 12 層滿層 — 領悟真技「真·' + nm + '」！'); }, 2000);
+      }
+    }
     saveProg();
   }
 
@@ -70,11 +78,20 @@
     schoolBranches[key] = sc.branches.map(function (b, i) {
       var base = M.skill(b.base), tru = M.skill(b.true);
       var p = PARAMS[key][i];
-      var meta = function (s, isTrue) {
-        var o = { id: s.id, name: s.n, desc: s.d || '', anim: s.a || null, isTrue: !!isTrue, school: key, branch: i, kr: b.kr, mp: isTrue ? Math.round(p[0] * 1.3) : p[0], cd: p[1], power: +(p[2] * (isTrue ? 1.3 : 1)).toFixed(2), range: p[3], clip: SKILL_CLIPS[key][Math.min(i, 4)] };
+      var meta = function (s, isTrue, baseId) {
+        var row = s.row || [];
+        var cost = [], mul = [];
+        for (var k = 0; k < 12; k++) {
+          var c = Number(row[43 + k]), m = Number(row[70 + k]);
+          cost.push(c > 0 ? c : p[0]);
+          mul.push(m > 0 ? m : p[2] * (isTrue ? 1.3 : 1));
+        }
+        // 原版 skilllist：c43–c54 = 每層內力消耗、c70–c81 = 每層威力倍率
+        var o = { id: s.id, name: s.n, desc: s.d || '', anim: s.a || null, isTrue: !!isTrue, baseId: baseId, school: key, branch: i, kr: b.kr,
+          cost: cost, mul: mul, mp: cost[0], cd: p[1], power: +(mul[0] * 0.6).toFixed(2), range: p[3], clip: SKILL_CLIPS[key][Math.min(i, 4)] };
         skillIndex[s.id] = o; return o;
       };
-      return { kr: b.kr, baseId: b.base, trueId: b.true, params: p, base: meta(base, false), true: meta(tru, true) };
+      return { kr: b.kr, baseId: b.base, trueId: b.true, params: p, base: meta(base, false, b.base), true: meta(tru, true, b.base) };
     });
   });
   function defOf(id) { return skillIndex[id] || null; }
@@ -174,13 +191,19 @@
     var now = performance.now();
     if (cd[id] && cd[id] > now) { toast('「' + def.name + '」冷卻中（' + ((cd[id] - now) / 1000).toFixed(1) + '秒）'); return false; }
     var s = wallet.state;
-    if (s.mp < def.mp) { toast('內力不足（需要 ' + def.mp + '，得 ' + s.mp + '）— 可買「蘭花／何首烏」回 MP'); return false; }
     var layer = layerOf(id);
+    if (def.isTrue && layerOf(def.baseId) < 12) {
+      var bdef = defOf(def.baseId);
+      toast('「真·' + def.name.replace(/^真/, '') + '」未領悟：要將「' + (bdef ? bdef.name : '') + '」修練到第 12 層（而家第 ' + layerOf(def.baseId) + ' 層）');
+      return false;
+    }
+    var cost = def.cost[Math.min(11, Math.max(0, layer - 1))];
+    if (s.mp < cost) { toast('內力不足（需要 ' + cost + '，得 ' + s.mp + '）— 可買「蘭花／何首烏」回 MP'); return false; }
     var st = wallet.stats(s.gear);
-    var power = def.power * (1 + 0.04 * (layer - 1));
+    var power = def.mul[Math.min(11, Math.max(0, layer - 1))] * 0.6; // 原版 skilllist 威力倍率 × 0.6 校準
     var mob = pickTarget(def.range);
     var next = structuredClone(s);
-    next.mp = Math.max(0, s.mp - def.mp);
+    next.mp = Math.max(0, s.mp - cost);
     var result = null;
     if (mob) {
       var spec = beasts[mob.kind];
@@ -215,17 +238,19 @@
     var clipName = clipOf(def), clipData = (typeof clips !== 'undefined' && clips) ? clips[clipName] : null;
     if (clipData) {
       var durMs = Math.max(260, Math.min(2000, clipData.length / clipData.fps * 1000));
-      window.mhSkillClip = { name: clipName, until: performance.now() + durMs };
+      window.mhSkillClip = { name: clipName, until: performance.now() + durMs, start: performance.now(), color: SCHOOLS[def.school].color };
     }
+    playSkillSound(def);
     triggerFx(def, result, mob);
+    if (result && result.killed && window.MQuests && MQuests.onKill) { try { MQuests.onKill(result.mob.kind); } catch (e) {} }
     try { refresh(); } catch (e) {}
     var battle = $('battle');
     if (battle) {
       battle.textContent = result
         ? (result.killed
           ? '「' + (def.isTrue ? '真·' : '') + def.name + '」擊敗 ' + result.mob.name + '！經驗 +' + result.xp + '　銀兩 +' + result.coins + '　拾取 ' + (catalog[result.loot] ? catalog[result.loot].name : result.loot)
-          : '「' + (def.isTrue ? '真·' : '') + def.name + '」命中 ' + result.mob.name + ' −' + result.dmg + '（剩 ' + result.hp + ' HP）　內力 −' + def.mp)
-        : '施展「' + (def.isTrue ? '真·' : '') + def.name + '」（附近冇怪物，示範施放）　內力 −' + def.mp;
+          : '「' + (def.isTrue ? '真·' : '') + def.name + '」命中 ' + result.mob.name + ' −' + result.dmg + '（剩 ' + result.hp + ' HP）　內力 −' + cost)
+        : '施展「' + (def.isTrue ? '真·' : '') + def.name + '」（附近冇怪物，示範施放）　內力 −' + cost;
     }
     lastResult = battle ? battle.textContent : '';
     updateBar();
@@ -247,6 +272,35 @@
     var br = schoolBranches[activeSchool][Number(b.getAttribute('data-slot'))];
     if (br) cast(br.baseId);
   });
+  function playSkillSound(def) {
+    try {
+      var fx = window.SKILL_FX && window.SKILL_FX[def.anim];
+      if (!fx || !fx.sounds || !fx.sounds.length) return;
+      fx.sounds.slice(0, 3).forEach(function (src, i) {
+        setTimeout(function () { var a = new Audio(src); a.volume = .45; a.play().catch(function () {}); }, i * 110);
+      });
+    } catch (e) {}
+  }
+  function train(id) {
+    id = Number(id);
+    var def = defOf(id); if (!def) return false;
+    if (def.isTrue) { toast('真技唔可以修練，要將基礎招式練到 12 層領悟'); return false; }
+    var s = wallet.state;
+    if (layerOf(id) >= 12) { toast('「' + def.name + '」已 12 層滿層'); return false; }
+    var fee = 100;
+    if (s.silver < fee) { toast('銀兩不足（演武場修練一次需要 100 兩）'); return false; }
+    var next = structuredClone(s);
+    next.silver -= fee;
+    var err = wallet.commit(next); if (err) { toast(err); return false; }
+    var p = prog[id] || (prog[id] = { xp: 0, layer: 1 });
+    p.xp += 5; p.layer = Math.min(12, 1 + Math.floor(p.xp / 5)); saveProg();
+    try { refresh(); } catch (e) {}
+    var nm = def.name;
+    toast('演武場修練「' + nm + '」：第 ' + p.layer + ' 層（−' + fee + ' 兩）');
+    if (p.layer === 12) setTimeout(function () { toast('「' + nm + '」已達 12 層滿層 — 領悟真技「真·' + nm + '」！'); }, 1800);
+    updateBar(); if (showcaseOpen) renderShowcase();
+    return true;
+  }
   function updateBar() {
     var sc = SCHOOLS[activeSchool];
     var schoolEl = $('mhSbSchool');
@@ -257,11 +311,12 @@
       var br = branches[i]; if (!br) return;
       var def = br.base;
       b.querySelector('.nm').textContent = def.name;
-      b.querySelector('.sm').textContent = 'MP ' + def.mp + ' · ' + def.cd + 's';
-      b.title = def.name + '（' + def.kr + '）\n' + (def.desc || '') + '\n內力 ' + def.mp + ' · 冷卻 ' + def.cd + '秒 · 威力 ×' + def.power + ' · 射程 ' + def.range + ' · 第 ' + layerOf(def.id) + ' 層\n' + ('動作：' + def.clip + (def.anim ? ' · 特效：' + def.anim : ''));
+      var ly = layerOf(def.id), curCost = def.cost[Math.min(11, ly - 1)], curMul = def.mul[Math.min(11, ly - 1)];
+      b.querySelector('.sm').textContent = 'MP ' + curCost + ' · ' + def.cd + 's';
+      b.title = def.name + '（' + def.kr + '）\n' + (def.desc || '') + '\n第 ' + ly + ' 層：內力 ' + curCost + ' · 威力 ×' + curMul + '（×0.6 校準）· 冷卻 ' + def.cd + '秒 · 射程 ' + def.range + '\n動作：' + def.clip + (def.anim ? ' · 特效：' + def.anim : '');
       var left = cd[def.id] ? (cd[def.id] - now) / 1000 : 0;
       b.classList.toggle('cooling', left > 0);
-      b.classList.toggle('nomp', s.mp < def.mp);
+      b.classList.toggle('nomp', s.mp < curCost);
       b.querySelector('.cdmask').textContent = left > 0 ? left.toFixed(1) : '';
     });
   }
@@ -290,7 +345,9 @@
         var t = e.target.closest('[data-school]');
         if (t) { setSchool(t.getAttribute('data-school')); renderShowcase(); return; }
         var c = e.target.closest('[data-cast]');
-        if (c) { cast(Number(c.getAttribute('data-cast'))); }
+        if (c) { cast(Number(c.getAttribute('data-cast'))); return; }
+        var tr = e.target.closest('[data-train]');
+        if (tr) { train(Number(tr.getAttribute('data-train'))); }
       });
       showcaseEl.addEventListener('close', function () { showcaseOpen = false; });
       showcaseEl.addEventListener('keydown', function (e) { if (e.key === 'Escape') return; e.stopPropagation(); }, true);
@@ -320,14 +377,22 @@
     (schoolBranches[showcaseSchool] || []).forEach(function (br, i) {
       function card(def) {
         var layer = layerOf(def.id), xp = xpOf(def.id);
-        return '<div class="mh-skill-card' + (def.isTrue ? ' true' : '') + '">' +
+        var locked = def.isTrue && layerOf(def.baseId) < 12;
+        var curCost = def.cost[Math.min(11, layer - 1)], curMul = def.mul[Math.min(11, layer - 1)];
+        var fx = (window.SKILL_FX && window.SKILL_FX[def.anim]) || null;
+        var fxText = fx ? ((fx.objects && fx.objects.length ? '特效模型：' + fx.objects.slice(0, 3).join('／') + (fx.objects.length > 3 ? '…' : '') + '　' : '') + (fx.sounds && fx.sounds.length ? '音效：' + fx.sounds.length + ' 個' : '')) : '';
+        return '<div class="mh-skill-card' + (def.isTrue ? ' true' : '') + (locked ? ' locked' : '') + '">' +
           '<div class="mh-sk-top"><span class="mh-sk-name">' + (def.isTrue ? '真·' : '') + esc(def.name) + '</span>' +
           '<span class="mh-sk-meta">#' + def.id + '</span></div>' +
-          '<div class="mh-sk-meta">內力 ' + def.mp + ' · 冷卻 ' + def.cd + '秒 · 威力 ×' + def.power + ' · 射程 ' + def.range + (def.anim ? ' · ' + esc(def.anim) : '') + '</div>' +
-          '<div class="mh-sk-meta">3D 動作：' + esc(def.clip) + (clipDataExists(def.clip) ? '（已烘 clips）' : '（未烘，重用 m_gum_02）') + '</div>' +
+          '<div class="mh-sk-meta">第 ' + layer + ' 層：內力 ' + curCost + ' · 威力 ×' + curMul + ' · 冷卻 ' + def.cd + '秒 · 射程 ' + def.range + (def.anim ? ' · ' + esc(def.anim) : '') + '</div>' +
+          '<div class="mh-sk-meta">3D 動作：' + esc(def.clip) + (clipDataExists(def.clip) ? '（已烘 clips）' : '（未烘，重用 m_gum_02）') + (fxText ? '　' + esc(fxText) : '') + '</div>' +
           (def.desc ? '<div class="mh-sk-desc">' + esc(def.desc) + '</div>' : '') +
-          '<div class="mh-sk-foot"><button type="button" data-cast="' + def.id + '">施放</button><span class="mh-sk-layer">第 ' + layer + ' 層' + (layer < 12 ? '（熟練 ' + (xp % 5) + '/5）' : '（滿層）') + '</span></div>' +
-          '</div>';
+          '<div class="mh-sk-foot">' +
+          (locked
+            ? '<button type="button" disabled>未領悟</button><span class="mh-sk-layer" style="color:#d9a0a0">要將「' + esc(defOf(def.baseId) ? defOf(def.baseId).name : '') + '」練到 12 層（而家 ' + layerOf(def.baseId) + ' 層）</span>'
+            : '<button type="button" data-cast="' + def.id + '">施放</button><span class="mh-sk-layer">' + (def.isTrue ? '已領悟真技' : '第 ' + layer + ' 層' + (layer < 12 ? '（熟練 ' + (xp % 5) + '/5）' : '（滿層）')) + '</span>') +
+          (!def.isTrue && layer < 12 ? '<button type="button" data-train="' + def.id + '" title="演武場修練：100 兩 +1 層">演武場修練 100兩</button>' : '') +
+          '</div></div>';
       }
       html += '<div class="mh-skill-branch"><h4>第 ' + (i + 1) + ' 招 · <b>' + esc(br.base.name) + '</b> <span style="color:#a9b8ab">（韓文原名：' + esc(br.kr) + '；快捷鍵 ' + (i + 1) + '）</span></h4>' +
         '<div class="mh-skill-pair">' + card(br.base) + card(br.true) + '</div></div>';
@@ -337,6 +402,7 @@
 
   window.MSkills = {
     cast: cast,
+    train: train,
     openShowcase: openShowcase,
     setSchool: setSchool,
     activeSchool: function () { return activeSchool; },

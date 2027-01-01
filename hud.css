@@ -108,3 +108,11 @@
 .mh-dialog .mh-quest-card .mh-sub{font-size:12px;color:#a9b8ab;padding:2px 0 2px 8px;border-left:2px solid #b99d6355}
 #mhToast{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:#0d1a17e8;border:1px solid #c9b784;color:#ffe3a3;padding:7px 16px;border-radius:20px;font-size:13px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
 #mhToast.on{opacity:1}
+/* XP 條 + badge + disabled */
+#mhHud .mh-bar.xp{height:8px}
+#mhHud .mh-bar.xp i{background:linear-gradient(#bfe784,#5f9e32)}
+#mhHud .mh-bar.xp span{font-size:9px}
+.mh-dialog .badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:600}
+.mh-dialog .badge.pass{background:#123a22;color:#7ddc98}
+.mh-dialog .badge.warn{background:#3a2e12;color:#f0c674}
+.mh-dialog button:disabled,#mx_skillshow button:disabled{opacity:.45;cursor:not-allowed}

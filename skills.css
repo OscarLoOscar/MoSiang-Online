@@ -58,3 +58,5 @@
  #mhSkillBar .mh-slot{width:52px;min-height:52px}
  .mh-skill-pair{grid-template-columns:1fr}
 }
+.mh-skill-card.locked{opacity:.78;border-style:dashed}
+.mh-skill-card.locked .mh-sk-name{color:#b9a98a}

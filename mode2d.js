@@ -51,6 +51,15 @@
     }
     return true;
   }
+  function portalAt(sx, sy) {
+    if (!window.MPortals) return null;
+    var list = window.MPortals.list;
+    for (var i = 0; i < list.length; i++) {
+      var p = w2s(list[i].x, list[i].z), d = Math.hypot(p[0] - sx, p[1] - sy);
+      if (d < Math.max(14, 1.2 * zoom)) return list[i];
+    }
+    return null;
+  }
   function actorAt(sx, sy) {
     var best = null, bestD = 30;
     var list = actorList();
@@ -83,6 +92,22 @@
       ctx.strokeStyle = '#ffd98a'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.arc(dp[0], dp[1], pulse + 4, 0, Math.PI * 2); ctx.stroke();
       ctx.beginPath(); ctx.arc(dp[0], dp[1], 2.5, 0, Math.PI * 2); ctx.fillStyle = '#ffd98a'; ctx.fill();
+    }
+    // 傳送點
+    if (window.MPortals) {
+      var plist = window.MPortals.list;
+      for (var pi = 0; pi < plist.length; pi++) {
+        var po = plist[pi], ppos = w2s(po.x, po.z);
+        if (ppos[0] < -30 || ppos[0] > W + 30 || ppos[1] < -30 || ppos[1] > H + 30) continue;
+        ctx.save(); ctx.translate(ppos[0], ppos[1]); ctx.rotate(Math.PI / 4);
+        ctx.strokeStyle = '#62d8ff'; ctx.lineWidth = 2; ctx.strokeRect(-6, -6, 12, 12);
+        ctx.fillStyle = 'rgba(98,216,255,.28)'; ctx.fillRect(-6, -6, 12, 12); ctx.restore();
+        if (zoom >= 3) {
+          ctx.font = '10px "PingFang TC",sans-serif'; ctx.textAlign = 'center';
+          ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.strokeText(po.to, ppos[0], ppos[1] + 21);
+          ctx.fillStyle = '#bff1ff'; ctx.fillText(po.to, ppos[0], ppos[1] + 21);
+        }
+      }
     }
     // 路線提示（A* 路徑）
     try {
@@ -139,9 +164,17 @@
       }
     }
 
-    // 玩家
+    // 玩家（施放技能時有衝刺＋旋轉刀光）
     var pp = w2s(player.position.x, player.position.z);
     var pr = Math.max(11, zoom * 1.9);
+    var sk = (window.mhSkillClip && performance.now() < window.mhSkillClip.until) ? window.mhSkillClip : null;
+    var skT = 0;
+    if (sk) {
+      skT = Math.min(1, Math.max(0, (performance.now() - (sk.start || 0)) / Math.max(1, sk.until - (sk.start || 0))));
+      var lunge = Math.sin(Math.PI * skT) * 1.4 * zoom;
+      pp[0] += -Math.sin(player.rotation.y || 0) * lunge;
+      pp[1] += -Math.cos(player.rotation.y || 0) * lunge;
+    }
     ctx.save();
     ctx.beginPath(); ctx.arc(pp[0], pp[1], pr, 0, Math.PI * 2); ctx.closePath();
     ctx.fillStyle = '#1b2d27'; ctx.fill();
@@ -162,6 +195,20 @@
     ctx.font = 'bold 12px "PingFang TC",sans-serif'; ctx.textAlign = 'center';
     ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText('無名少俠', pp[0], pp[1] + pr + 15);
     ctx.fillStyle = '#fff3cf'; ctx.fillText('無名少俠', pp[0], pp[1] + pr + 15);
+    if (sk) {
+      // 2D 招式動作：三圈旋轉刀光＋招式動作名
+      ctx.save(); ctx.translate(pp[0], pp[1]);
+      ctx.globalAlpha = 0.9 * (1 - skT * 0.7);
+      ctx.strokeStyle = sk.color || '#ffd98a'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      for (var ai = 0; ai < 3; ai++) {
+        var a0 = skT * 5.2 + ai * 2.094;
+        ctx.beginPath(); ctx.arc(0, 0, pr + 10 + ai * 7, a0, a0 + 1.5); ctx.stroke();
+      }
+      ctx.restore();
+      ctx.font = 'bold 10px "PingFang TC",sans-serif'; ctx.textAlign = 'center';
+      ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.strokeText(sk.name, pp[0], pp[1] - pr - 14);
+      ctx.fillStyle = sk.color || '#ffd98a'; ctx.fillText(sk.name, pp[0], pp[1] - pr - 14);
+    }
 
   }
 
@@ -210,6 +257,8 @@
     if (doc.querySelector('dialog[open]')) return;
     e.preventDefault();
     var r = canvas.getBoundingClientRect(), sx = e.clientX - r.left, sy = e.clientY - r.top;
+    var portal = portalAt(sx, sy);
+    if (portal) { startRoute(portal.x, portal.z); toast('前往傳送點 → ' + portal.to); return; }
     var hit = actorAt(sx, sy);
     if (hit) { visit(hit); return; }
     var w = s2w(sx, sy);
@@ -219,7 +268,7 @@
     var r = canvas.getBoundingClientRect();
     var a = actorAt(e.clientX - r.left, e.clientY - r.top);
     hover = a;
-    canvas.style.cursor = a ? 'pointer' : 'crosshair';
+    canvas.style.cursor = (a || portalAt(e.clientX - r.left, e.clientY - r.top)) ? 'pointer' : 'crosshair';
   });
   canvas.addEventListener('pointerleave', function () { hover = null; });
   canvas.addEventListener('wheel', function (e) {

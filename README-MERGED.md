@@ -44,3 +44,6 @@
 - 本合併直接套用喺 `outputs/lanzhou`（MoSiang-Online 工作副本）：只新增資料檔／接入檔同修改 `index.html`（加 CSS link + 6 個 script 標籤），冇改動原有 `game.js`／`npc.js`／`shop.js`／`combat.js` 等玩法程式。另一份 `MoSiang-Online-merged/` 係同一內容嘅快照備份。
 - `textures-png` 係 symlink 去 `../moxiang-format-research/textures-png`；搬資料夾後要重建 symlink 或複製貼圖。
 - `build.py`／`npc.py`／`items.py`／`monsters.py` 嘅相對路徑假設本資料夾放喺 `moxiang-format-research` 隔籬（而家位置正確）。
+
+## 2D / 3D 模式
+- `mode2d.js` + `mode2d.css`：header「切換 2D／3D」掣。2D 用 Canvas 2D 畫 mini.png 蘭州俯視地圖、玩家頭像、NPC（金點＋名，商人有「商」）、怪物（紅點＋HP 條）；點地＝routeTo A* 尋路、點 NPC＝對話、點怪＝攻擊，WASD／搖桿用同一 walls.move 碰撞，**唔會穿牆**。同 3D 共用 wallet、任務、HUD、商城／背包。

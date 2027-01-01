@@ -208,7 +208,8 @@ li{margin:2px 0}
     ['右下：技能輪盤','✅ 攻／藥／技／包 4 個圓掣（普攻＝左鍵點怪、藥＝服藥、技＝武功一覽）'],
     ['左下：虛擬搖桿','✅ 原方向鍵改成圓形搖桿（鍵盤 WASD／方向鍵都得）'],
     ['商城買賣、背包、裝備','✅ 4 店買入＋賣出 tab；背包可裝備／卸下／服用／出售；全部自動存檔 localStorage'],
-    ['原版物品中文說明','✅ 商城、背包、NPC 交易對話框都顯示 MoxiangData 原版說明']
+    ['原版物品中文說明','✅ 商城、背包、NPC 交易對話框都顯示 MoxiangData 原版說明'],
+    ['2D／3D 切換','✅ header「切換 2D／3D」掣：2D 用 Canvas 2D 俯視 mini.png 蘭州地圖畫玩家／NPC／怪物，同 3D 共用 player＋walls＋routeTo，所以 2D 一樣行得、唔穿牆、照樣打怪／對話／買賣']
   ];
   $('hudTable').querySelector('tbody').innerHTML=hudRows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('');
   if(MF.catalog){

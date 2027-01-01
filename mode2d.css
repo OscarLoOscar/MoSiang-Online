@@ -1,0 +1,15 @@
+/* 2D 版本：與 3D 共用同一個 player / walls / 戰鬥 / HUD，只係改用 Canvas 2D 畫俯視地圖 */
+#view2d{position:absolute;inset:0;width:100%;height:100%;display:none;z-index:2;cursor:crosshair;touch-action:none}
+body.mode-2d #view2d{display:block}
+body.mode-2d #view{opacity:0}
+body.mode-2d .nameplate{display:none}
+body.mode-2d .compass #mini{opacity:.92}
+body.mode-2d .compass{background:#152424cc}
+#modeToggle{background:#3a2f1a;border-color:#e5b567;color:#ffe3a3;font-weight:600}
+#modeToggle:hover{background:#5a4520}
+
+/* 令原有 heading / 指南針 / 底部提示 / 搖桿 / 對話 浮在 2D canvas 上面 */
+body.mode-2d #stage .heading,body.mode-2d #stage .compass{z-index:7}
+body.mode-2d #stage .hint,body.mode-2d #stage .pad{z-index:5}
+body.mode-2d #stage .nameplate{display:none!important}
+body.mode-2d #talk{z-index:8}

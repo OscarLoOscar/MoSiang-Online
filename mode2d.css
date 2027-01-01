@@ -13,3 +13,17 @@ body.mode-2d #stage .heading,body.mode-2d #stage .compass{z-index:7}
 body.mode-2d #stage .hint,body.mode-2d #stage .pad{z-index:5}
 body.mode-2d #stage .nameplate{display:none!important}
 body.mode-2d #talk{z-index:8}
+/* 2D 工具列（造型／背景／圖鑑／原畫集） */
+#m2dBar{position:absolute;left:50%;bottom:152px;transform:translateX(-50%);z-index:7;display:flex;gap:6px;align-items:center;pointer-events:auto}
+#m2dBar[hidden]{display:none}
+#m2dBar button,#m2dBar a{font:12px "PingFang TC","Microsoft JhengHei",sans-serif;padding:5px 10px;border-radius:16px;border:1px solid #c9b784aa;background:#13221fe6;color:#ffe3a3;cursor:pointer;text-decoration:none;white-space:nowrap;box-shadow:0 2px 8px #0008}
+#m2dBar button:hover,#m2dBar a:hover{border-color:#ffe3a3;background:#243f36}
+/* 2D 圖鑑 dialog */
+.m2d-dex .m2d-dex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:8px;margin-top:8px}
+.m2d-dex figure{margin:0;background:#0f1b18b0;border:1px solid #ffffff1a;border-radius:8px;padding:5px;display:flex;flex-direction:column;gap:3px}
+.m2d-dex figure img{width:100%;aspect-ratio:3/4;object-fit:contain;background:#0c1513;border-radius:6px;display:block}
+.m2d-dex figure.wide img{aspect-ratio:16/10}
+.m2d-dex figcaption{font-size:11px;color:#ffe3a3;line-height:1.35}
+.m2d-dex figcaption small{display:block;color:#a9b8ab;font-size:10px}
+.m2d-dex figure.pending .ph{aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;background:#0c1513;border:1px dashed #5a4a38;border-radius:6px;color:#a9b8ab;font-size:11px;text-align:center;padding:4px}
+@media(max-width:760px){#m2dBar{bottom:136px;transform:translateX(-50%) scale(.86);transform-origin:bottom center}}

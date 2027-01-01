@@ -57,3 +57,40 @@ for(const actor of npc.actors){
  const path=plan(spawn,actor);
  assert.deepEqual(path.at(-1),actor);
 }
+const {catalog,inventory}=Function(fs.readFileSync('items-data.js','utf8')+';'+fs.readFileSync('trade.js','utf8')+';return {catalog,inventory}')();
+let save=null;
+const storage=()=>({getItem:()=>save,setItem:(key,value)=>{save=value}});
+const account=inventory(catalog,storage),change=account.change;
+assert.equal(Object.keys(catalog).length,24);
+for(const item of Object.values(catalog)){
+ assert(item.icon.startsWith('data:image/png'));
+ assert(item.buy>=item.sell&&item.sell>0);
+ if(item.mesh)for(const encoded of Object.values(item.mesh.frames)){
+  assert.equal(Buffer.from(encoded,'base64').length%(item.mesh.uv.length*6),0);
+ }
+}
+assert(change('buy',11000,74));
+const poor=inventory(catalog,()=>({getItem:()=>JSON.stringify({silver:1,bag:{},gear:{}})}));
+assert.equal(poor.change('buy',29000,73),'銀兩不足');
+assert(change('sell',8000,74));
+assert.equal(change('buy',11000,71),'');
+assert.equal(change('equip',11000),'');
+assert(change('sell',11000,71));
+assert.equal(change('buy',17000,71),'');
+assert.equal(change('equip',17000),'');
+assert.equal(change('sell',11000,71),'');
+assert.equal(change('buy',23000,72),'');
+assert.equal(change('equip',23000),'');
+assert.equal(change('buy',8002,74),'');
+assert.equal(change('buy',8002,74),'');
+assert.equal(change('sell',8002,74),'');
+const restored=inventory(catalog,storage);
+assert.deepEqual(restored.state,account.state);
+assert.equal(restored.state.silver,50000-1360+34-590-3000+375);
+assert.deepEqual(restored.state.gear,{'武器':17000,'衣服':23000});
+assert.equal(restored.state.bag[8002],1);
+assert.equal(restored.change('equip',17000),'');
+assert(!restored.state.gear['武器']);
+const full=inventory(catalog,()=>({getItem:()=>save,setItem:()=>{throw Error()}}));
+assert(full.change('buy',8000,74));
+assert.deepEqual(full.state,restored.state);

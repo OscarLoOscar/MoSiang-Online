@@ -10,6 +10,14 @@ Left-click the scene to walk. Shift speeds up travel. Direction keys, a new dest
 
 ## Lanzhou NPCs
 
-Click a character, nameplate or entry in 尋找人物. The player follows A* until within 1.85 units with a clear approach. Move manually or press Escape to cancel. The dialogue shows the first two message entries from each NPC script. Trading and quest logic are outside this demo.
+Click a character, nameplate or entry in 尋找人物. The player follows A* until within 1.85 units with a clear approach. Move manually or press Escape to cancel. The dialogue shows the first two message entries from each NPC script. Quest logic is outside this demo.
 
 Run `python3 npc.py` with NumPy, SciPy and Pillow to rebuild npc-data.js. It reads npc.pak and character.pak from ~/Downloads/客户端/image/pak and existing text exports in ../moxiang-format-research/decoded-bin (resource/staticnpc.txt, resource/npclist.txt, resource/client/npcchxlist.txt, image/npc_msg.txt and image/interfacescript/npc_script.txt). Only source code is tracked. The 11 named characters use map 17 placements and the first CHX animation sampled every other frame. Flags, travel markers and portals are excluded. Run `node test.cjs` with both local data bundles.
+
+## Shops and local inventory
+
+Run python3 items.py from this directory before starting or testing. It uses the sibling moxiang-3d rig.py and source-samples, the existing character index and decoded itemlist, image_item_path and image_path tables, plus the local client's 2D sheets and character.pak. Generated items-data.js is local only.
+
+NPCs 71–74 offer a curated starter selection, using itemlist columns 5 and 6 (zero-based) for purchase and resale. The offline starting balance is 50,000. Equipped items remain counted in the bag. Weapons use the original Bone_R attachment in the three movement clips. Other equipment records slot selection only. Medicines can be traded, not consumed.
+
+The browser stores silver, quantities and equipped IDs in localStorage under mosiang.lanzhou.inventory.v1 on each transaction. Keep the same browser profile and URL. File URL storage may vary by browser. Blocked storage disables transactions.

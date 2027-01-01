@@ -56,7 +56,7 @@ let yaw=-.22,pitch=.14,distance=7.5,last=0,target=null,drag=null,moving=false;
 const keys=new Set(),raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
 const controlKeys=['w','a','s','d','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Shift'];
 function reset(){player.position.set(94,0,84);player.rotation.y=0;cancelRoute();keys.clear();yaw=-.22;pitch=.14;distance=7.5;last=0;}
-window.addEventListener('keydown',e=>{if(e.target instanceof Element&&e.target.matches('button,input,select'))return;const key=e.key.length===1?e.key.toLowerCase():e.key;if(controlKeys.includes(key)){e.preventDefault();keys.add(key);if(key!=='Shift')cancelRoute();}});
+window.addEventListener('keydown',e=>{if(document.querySelector('#shop').open)return;if(e.target instanceof Element&&e.target.matches('button,input,select'))return;const key=e.key.length===1?e.key.toLowerCase():e.key;if(controlKeys.includes(key)){e.preventDefault();keys.add(key);if(key!=='Shift')cancelRoute();}});
 window.addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));
 window.addEventListener('blur',()=>{keys.clear();drag=null;});document.addEventListener('visibilitychange',()=>{keys.clear();last=0;});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
@@ -117,6 +117,9 @@ function greet(actor){
  cancelRoute();
  player.rotation.y=Math.atan2(player.position.x-actor.x,player.position.z-actor.z);
  talk.querySelector('strong').textContent=actor.name;
+ const trade=talk.querySelector('#trade');
+ trade.hidden=!Object.values(catalog).some(item=>item.merchant===actor.id);
+ trade.onclick=()=>openShop(actor);
  const more=talk.querySelector('#more');
  function page(i){
   talk.querySelector('p').textContent=actor.text[i];
@@ -126,7 +129,7 @@ function greet(actor){
  page(0);talk.hidden=false;
 }
 document.querySelector('#bye').onclick=()=>{talk.hidden=true;canvas.focus();};
-window.addEventListener('keydown',e=>{if(e.key==='Escape')cancelRoute();});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('#shop').open)cancelRoute();});
 function cancelRoute(){
  visitor=null;talk.hidden=true;
  search=null;route=[];target=null;destination.visible=false;failedUntil=0;

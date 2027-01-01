@@ -5,3 +5,18 @@
 #talk{position:absolute;bottom:12%;left:50%;transform:translateX(-50%);width:min(490px,90%);max-height:55%;overflow:auto;padding:20px 26px;z-index:5;box-shadow:0 12px 40px #0006}
 #talk p{color:var(--paper);white-space:pre-line;line-height:1.65}
 #talk strong{font-size:20px}
+#bag,#trade,#shop output{color:#ffdc8d}
+#shop{color:var(--paper);background:#142622;border:1px solid #a78b57;padding:22px;width:min(850px,96vw);box-shadow:0 16px 70px #0009}
+#shop::backdrop{background:#08181877}
+#shop strong{font:24px "Songti TC",serif}
+#shop output{margin-left:auto}
+#shop p,#shop small{display:block;color:#b6cabc;font-size:12px;line-height:1.65}
+#shop article{display:flex;gap:24px}
+#shop section{flex:1;max-height:58vh;overflow:auto}
+#shop h3{font-size:14px;color:var(--gold);letter-spacing:.1em}
+#shop section div{display:flex;align-items:center;gap:8px;border-top:1px solid #ffffff21;padding:8px 0;font-size:14px}
+#shop span{flex:1}
+#shop img{width:40px;height:40px;background:#091b16;border:1px solid #997e50}
+#shop button{padding:8px;cursor:pointer}
+#shop button:hover{border-color:var(--gold);color:#ffda8d}
+@media(max-width:760px){#shop article{display:block}#shop section{max-height:32vh}nav{flex-wrap:wrap}#shop{padding:12px}}

@@ -29,8 +29,9 @@ messages=dict(re.findall(r'#Msg\s+(\d+)\s*\{([^}]*)\}', '\n'.join(lines('image/n
 scripts=re.split(r'#NPCID\s+(\d+)', '\n'.join(lines('image/interfacescript/npc_script.txt')))
 dialogs=dict(zip(scripts[1::2],scripts[2::2]))
 def encode(b):return base64.b64encode(b).decode()
-def build(ref):
- mod,anm=[s.decode() for s in get(ref).split() if s.lower().endswith((b'.mod',b'.anm'))][:2]
+def build(ref,motion=1):
+ mod,*motions=[s.decode() for s in get(ref).split() if s.lower().endswith((b'.mod',b'.anm'))]
+ anm=motions[motion-1]
  a=read_anm(get(anm))
  tracks={t['name']:t for t in a['tracks']}
  b=get(mod)
@@ -101,6 +102,7 @@ def build(ref):
   parts.append(dict(uv=uv.tolist(),groups=groups,frames=encode(ps.astype('<f').tobytes())))
   assert all(0<=mat<m for mat,_ in groups), (ref,groups[0][0],m)
  return dict(textures=textures,parts=parts,fps=a['fps']/2,length=len(frames))
+if __name__!='__main__':actors=[]
 actors=[a for a in actors if a['kind'] not in (30,31,88)]
 models={}
 for actor in actors:
@@ -110,4 +112,4 @@ for actor in actors:
  actor['text']=[re.sub(r'\$[cC][seSE]','',messages.get(i,'')).strip() for i in pages[:2]]
  assert actor['text'][0]
  if ref not in models:models[ref]=build(ref)
-(root/'npc-data.js').write_text('const npcData='+json.dumps(dict(actors=actors,models=models)))
+if actors:(root/'npc-data.js').write_text('const npcData='+json.dumps(dict(actors=actors,models=models)))

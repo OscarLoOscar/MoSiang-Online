@@ -1,0 +1,39 @@
+/* 墨香資料庫 overlay（整合 moxiang-data / world / beff / quests + textures） */
+#mxDataBtn, #mxProgressLink{font:inherit;cursor:pointer}
+#mxProgressLink{display:inline-flex;align-items:center;text-decoration:none;padding:6px 12px;border-radius:8px;border:1px solid #3a2f25;background:#1f1a15;color:#e5b567}
+#mxOv{position:fixed;inset:0;z-index:1000;background:#14110e;color:#f1e7d6;display:none;flex-direction:column;font:14px/1.55 -apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+#mxOv.mx-on{display:flex}
+#mxOv header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;border-bottom:1px solid #3a2f25;background:#1a1612}
+#mxOv .mx-title{font-size:17px;font-weight:600;color:#e5b567;margin-right:6px}
+#mxOv .mx-tabs{display:flex;gap:6px;flex-wrap:wrap}
+#mxOv .mx-tab{padding:5px 12px;border:1px solid #3a2f25;background:#1f1a15;color:#f1e7d6;border-radius:8px;cursor:pointer;font:inherit}
+#mxOv .mx-tab.on{border-color:#e5b567;color:#e5b567}
+#mxOv .mx-tab.mx-link{color:#8fc7a2;text-decoration:none;display:inline-flex;align-items:center}
+#mxOv .mx-close{margin-left:auto;padding:5px 14px;border:1px solid #3a2f25;background:#1f1a15;color:#f1e7d6;border-radius:8px;cursor:pointer;font:inherit}
+#mxOv main{flex:1;overflow:auto;padding:14px 16px 40px;max-width:none;margin:0}
+#mxOv input.mx-q{width:100%;padding:9px 12px;border-radius:8px;border:1px solid #3a2f25;background:#1f1a15;color:#f1e7d6;font:inherit;font-size:15px}
+#mxOv .mx-hint{color:#a6967e;font-size:13px;margin:6px 0 12px}
+#mxOv .mx-stack{display:flex;flex-direction:column;gap:8px}
+#mxOv .mx-card{background:#1f1a15;border:1px solid #3a2f25;border-radius:10px;padding:10px 12px}
+#mxOv .mx-card h3{margin:0 0 4px;font-size:15px;color:#e5b567}
+#mxOv .mx-meta{color:#a6967e;font-size:12px}
+#mxOv .mx-card p{margin:6px 0 0;font-size:13px;color:#d9cdb8;white-space:pre-wrap}
+#mxOv .mx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+#mxOv .mx-school{margin:0 0 18px}
+#mxOv .mx-school h2{font-size:17px;color:#8fc7a2;margin:0 0 8px}
+#mxOv .mx-branch{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#mxOv .mx-branch .mx-kr{grid-column:1/-1;color:#a6967e;font-size:12px}
+#mxOv .mx-tech{border:1px solid #3a2f25;border-radius:10px;padding:8px 10px;background:#1f1a15}
+#mxOv .mx-tech.mx-true{border-color:#5b4a2e}
+#mxOv .mx-tech b{color:#e5b567}
+#mxOv .mx-tech small{display:block;color:#a6967e;margin-top:2px}
+#mxOv .mx-tech p{margin:5px 0 0;font-size:13px;white-space:pre-wrap}
+#mxOv .mx-sub{border:1px solid #3a2f25;border-radius:8px;padding:7px 9px;margin-top:6px;background:#191510}
+#mxOv .mx-sub b{color:#e5b567}
+#mxOv .mx-sub small{display:block;color:#a6967e;font-size:12px;margin-top:3px}
+#mxOv .mx-sub div.mx-tr{font-size:12px;color:#d9cdb8;margin-top:2px}
+#mxOv .mx-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;margin-top:10px}
+#mxOv .mx-thumbs a{display:block;background:#1f1a15;border:1px solid #3a2f25;border-radius:8px;padding:3px;text-decoration:none;color:#a6967e}
+#mxOv .mx-thumbs img{width:100%;height:90px;object-fit:contain;display:block;background:#0f0c09}
+#mxOv .mx-thumbs small{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:640px){#mxOv .mx-branch{grid-template-columns:1fr}}

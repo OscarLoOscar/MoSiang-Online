@@ -1,6 +1,6 @@
 function inventory(catalog,storage){
  const key='mosiang.lanzhou.inventory.v1';
- const initial={hp:800,mp:300};
+ const initial={hp:800,mp:300,xp:0,encounters:{}};
  function stats(gear){
   const values={hp:1200,mp:600,stamina:100,min:5,max:8,defense:0,strength:10,agility:10,vitality:10};
   for(const id of Object.values(gear)){
@@ -21,6 +21,8 @@ function inventory(catalog,storage){
     if(!(pool in saved))saved[pool]=initial[pool];
     if(!Number.isSafeInteger(saved[pool])||saved[pool]<0||saved[pool]>limits[pool])throw Error();
    }
+   saved.xp??=0;saved.encounters??={};
+   if(!Number.isSafeInteger(saved.xp)||saved.xp<0||typeof saved.encounters!=='object'||Array.isArray(saved.encounters))throw Error();
    state=saved;
   }
  }catch{return {state,stats,error:'無法讀取存檔，已暫停交易以保留原檔。'};}
@@ -48,10 +50,13 @@ function inventory(catalog,storage){
    next[pool]=Math.min(limit,next[pool]+flat+Math.round(limit*ratio));
    if(n===1)delete bag[id];else bag[id]--;
   }else return '無法使用';
+  return commit(next);
+ }
+ function commit(next){
   try{storage().setItem(key,JSON.stringify(next));}
   catch{return '存檔失敗，本次操作已取消';}
   Object.assign(state,next);
   return '';
  }
- return {state,stats,change};
+ return {state,stats,change,commit};
 }

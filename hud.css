@@ -1,0 +1,125 @@
+/* 墨香風格 HUD（參考原版手遊截圖：左上角色狀態、左側任務追蹤、右側商城/功能、右下技能輪盤、左下搖桿） */
+#stage .heading{left:50%;top:12px;transform:translateX(-50%);text-align:center;border-left:0;background:#162724b8;padding:6px 22px;border-radius:6px}
+#stage .heading h2{margin:2px 0;font-size:30px}
+#stage .heading p{margin:0}
+#stage .heading small{display:block}
+
+/* ---- 左上角色狀態 ---- */
+#mhHud{position:absolute;inset:0;pointer-events:none;z-index:6;font-family:"PingFang TC","Microsoft JhengHei",sans-serif}
+#mhHud .mh-status{position:absolute;left:12px;top:12px;display:flex;gap:10px;align-items:center;pointer-events:auto;background:linear-gradient(90deg,#13221fe6,#13221f99 80%,#13221f00);padding:8px 18px 8px 10px;border-radius:10px;border:1px solid #c9b78466;box-shadow:0 4px 18px #0007;max-width:min(380px,calc(100% - 24px))}
+#mhHud .mh-portrait{width:66px;height:66px;border-radius:50%;overflow:hidden;border:2px solid #d8b46a;background:#0e1a17;flex:none;box-shadow:0 0 0 2px #8a744066 inset}
+#mhHud .mh-portrait img{width:100%;height:100%;object-fit:cover;display:block}
+#mhHud .mh-info{display:flex;flex-direction:column;gap:3px;min-width:210px}
+#mhHud .mh-row1{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+#mhHud .mh-power{color:#ffd98a;font:14px "Songti TC",serif;letter-spacing:.05em;text-shadow:0 1px 2px #000}
+#mhHud .mh-power b{font-size:17px;color:#fff0c2}
+#mhHud .mh-silver{color:#ffe7a6;font-size:12px;font-variant-numeric:tabular-nums}
+#mhHud .mh-bar{position:relative;height:14px;border-radius:7px;background:#0a1513;border:1px solid #ffffff2e;overflow:hidden}
+#mhHud .mh-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:7px;transition:width .25s}
+#mhHud .mh-bar.hp i{background:linear-gradient(#ef6a5a,#b3261c)}
+#mhHud .mh-bar.mp i{background:linear-gradient(#62aef0,#215ea6)}
+#mhHud .mh-bar span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;text-shadow:0 1px 1px #000}
+#mhHud .mh-badges{display:flex;gap:6px;font-size:10px;color:#dfe7d8}
+#mhHud .mh-badges span{padding:1px 6px;border-radius:3px;background:#22352f;border:1px solid #ffffff1f}
+#mhHud .mh-badges .mh-peace{color:#9fe3a8}
+#mhHud .mh-badges .mh-vip{color:#ffd166;border-color:#a8853d}
+#mhHud .mh-badges .mh-lv{color:#ffe6ad;background:#4a3a1a;border-color:#a8853d}
+
+/* ---- 左側任務追蹤 ---- */
+#mhHud .mh-quest{position:absolute;left:12px;top:122px;width:min(272px,46vw);pointer-events:auto;background:#13221fe0;border:1px solid #c9b78466;border-radius:8px;overflow:hidden;box-shadow:0 4px 16px #0006}
+#mhHud .mh-qtabs{display:flex;background:#0d1917}
+#mhHud .mh-qtabs button{flex:1;border:0;border-radius:0;background:transparent;color:#b9c6b8;padding:7px 0;font:14px "Songti TC",serif;letter-spacing:.15em;border-bottom:2px solid transparent}
+#mhHud .mh-qtabs button.on{color:#ffd98a;border-bottom-color:#d8b46a;background:#1b2f2a}
+#mhHud #mhQuestBody{padding:8px 10px;font-size:12px;color:#e7dcc0;line-height:1.55;max-height:220px;overflow:auto}
+#mhHud .mh-qname{color:#ffd98a;font-weight:600;margin-bottom:4px}
+#mhHud .mh-qsub{cursor:pointer;padding:3px 4px;border-radius:4px;color:#d6d2bd}
+#mhHud .mh-qsub:hover,#mhHud .mh-qsub.on{background:#ffffff14;color:#fff1c8}
+#mhHud .mh-qdesc{margin-top:5px;padding:5px 7px;background:#0b1614;border-left:2px solid #c9b784;color:#b9c6b8;font-size:11px;white-space:pre-wrap}
+#mhHud .mh-qmore{margin-top:5px;width:100%;padding:4px;font-size:11px}
+
+/* ---- 右側功能按鈕 ---- */
+#mhHud .mh-side{position:absolute;right:10px;top:186px;display:flex;flex-direction:column;gap:5px;pointer-events:auto}
+#mhHud .mh-ic{width:46px;height:46px;padding:0;border-radius:50%;background:#142923e8;border:1px solid #c9b78499;color:#ffe3a3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;position:relative;cursor:pointer;box-shadow:0 2px 10px #0007}
+#mhHud .mh-ic span{font:17px "Songti TC",serif;line-height:1;color:#ffd98a}
+#mhHud .mh-ic small{font-size:9px;color:#dfe7d8;margin-top:2px}
+#mhHud .mh-ic:hover{border-color:#ffd98a;background:#243f36}
+#mhHud .mh-ic-mall{width:56px;height:56px;background:#3a2117f0;border:2px solid #ffcf6b;box-shadow:0 0 16px #ff9b3d88}
+#mhHud .mh-ic-mall span{font-size:24px;color:#ffe1a1}
+#mhHud .mh-ic-mall::after{content:"▶";position:absolute;right:58px;top:50%;transform:translateY(-50%);color:#ff5a3d;font-size:22px;text-shadow:0 0 6px #000,0 0 12px #ff5a3d;animation:mhArrow 1s infinite alternate}
+@keyframes mhArrow{from{right:58px;opacity:.65}to{right:66px;opacity:1}}
+
+/* ---- 右下技能輪盤 ---- */
+#mhHud .mh-skills{position:absolute;right:80px;bottom:62px;display:grid;grid-template-columns:repeat(2,60px);gap:8px;pointer-events:auto}
+#mhHud .mh-sk{width:60px;height:60px;border-radius:50%;padding:0;background:#11201ddb;border:2px solid #b99d63;color:#ffe3a3;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 3px 12px #0008;cursor:pointer}
+#mhHud .mh-sk b{font:20px "Songti TC",serif;line-height:1;color:#ffd98a}
+#mhHud .mh-sk small{font-size:9px;color:#cfd8c8;margin-top:2px}
+#mhHud .mh-sk:hover{border-color:#ffe3a3;background:#1d342e}
+#mhHud .mh-sk-main{border-color:#e5b567;background:#2b2114e0}
+#mhHud .mh-sk-main b{color:#ffe9b8}
+
+/* ---- 左下搖桿：沿用原本 .pad 方向鍵 ---- */
+#stage .pad{display:block;left:16px;bottom:64px;width:138px;height:138px;border-radius:50%;background:#0f1c1aa6;border:2px solid #c9b78466;text-align:center;box-shadow:0 4px 18px #0007;padding:0;line-height:0}
+#stage .pad>button{position:absolute;left:50%;top:6px;transform:translateX(-50%);width:42px;height:42px;border-radius:50%;margin:0;background:#1d302be0;border:1px solid #c9b78477}
+#stage .pad>div{position:absolute;left:0;right:0;bottom:6px;display:flex;justify-content:center;gap:4px}
+#stage .pad>div button{width:42px;height:42px;border-radius:50%;margin:0;background:#1d302be0;border:1px solid #c9b78477}
+#stage .pad>div button:nth-child(2){order:3;position:absolute;left:50%;top:-84px;transform:translateX(-50%)}
+@media(pointer:coarse){#stage .pad{display:block}}
+@media(max-width:760px){
+ #mhHud .mh-status{transform:scale(.86);transform-origin:left top}
+ #mhHud .mh-quest{top:106px;width:min(230px,52vw)}
+ #mhHud .mh-side{top:150px;gap:5px}
+ #mhHud .mh-ic{width:44px;height:44px}
+ #mhHud .mh-ic-mall{width:52px;height:52px}
+ #mhHud .mh-skills{grid-template-columns:repeat(2,50px);gap:6px;bottom:56px;right:66px}
+ #mhHud .mh-sk{width:50px;height:50px}
+ #stage .pad{width:112px;height:112px;bottom:52px}
+ #stage .pad>button,#stage .pad>div button{width:36px;height:36px}
+}
+
+/* ---- 對話框（背包／商城／任務日誌） ---- */
+.mh-dialog{color:#f1e7d6;background:linear-gradient(#182a25,#12201d);border:1px solid #b99d63;border-radius:10px;padding:0;width:min(820px,96vw);max-height:88vh;box-shadow:0 18px 70px #000a;font-family:"PingFang TC","Microsoft JhengHei",sans-serif}
+.mh-dialog::backdrop{background:#06100e99;backdrop-filter:blur(2px)}
+.mh-dialog .mh-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #b99d6344;background:#0f1c19b0}
+.mh-dialog .mh-head h3{margin:0;font:22px "Songti TC",serif;color:#ffd98a;letter-spacing:.08em}
+.mh-dialog .mh-head .mh-silver{margin-left:auto;color:#ffe7a6;font-size:14px;font-variant-numeric:tabular-nums}
+.mh-dialog .mh-head button{padding:6px 12px}
+.mh-dialog .mh-body{padding:12px 16px 18px;overflow:auto;max-height:calc(88vh - 60px)}
+.mh-dialog .mh-stats{font-size:12px;color:#e9d9a9;background:#0b1715;border-left:2px solid #c9b784;padding:8px 10px;line-height:1.8;margin-bottom:10px}
+.mh-dialog .mh-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.mh-dialog .mh-tabs button{padding:6px 12px;border-radius:16px}
+.mh-dialog .mh-tabs button.on{border-color:#ffd98a;color:#ffd98a;background:#243f36}
+.mh-dialog .mh-sec{font-size:13px;color:#d9b96e;margin:10px 0 6px;letter-spacing:.08em}
+.mh-dialog .mh-items{display:flex;flex-direction:column;gap:6px}
+.mh-dialog .mh-item{display:flex;gap:10px;align-items:flex-start;background:#0f1b18b0;border:1px solid #ffffff1a;border-radius:8px;padding:8px 10px}
+.mh-dialog .mh-item img{width:44px;height:44px;flex:none;background:#091b16;border:1px solid #997e50;border-radius:6px;image-rendering:auto}
+.mh-dialog .mh-item .mh-txt{flex:1;min-width:0}
+.mh-dialog .mh-item .mh-name{color:#ffe3a3;font-size:14px;font-weight:600}
+.mh-dialog .mh-item .mh-name .mh-qty{color:#9fe3a8;font-weight:400;margin-left:4px}
+.mh-dialog .mh-item .mh-meta{color:#a9b8ab;font-size:11px;margin-top:1px}
+.mh-dialog .mh-item .mh-desc{color:#cfc8b2;font-size:12px;margin-top:3px;white-space:pre-wrap;line-height:1.5}
+.mh-dialog .mh-item .mh-acts{display:flex;flex-direction:column;gap:4px;flex:none}
+.mh-dialog .mh-item .mh-acts button{padding:5px 9px;font-size:11px;white-space:nowrap}
+.mh-dialog .mh-empty{padding:18px;text-align:center;color:#a9b8ab;font-size:13px;line-height:1.9;background:#0f1b18a0;border:1px dashed #ffffff26;border-radius:8px}
+.mh-dialog .mh-empty button{margin-top:6px}
+.mh-dialog .mh-search{width:100%;padding:8px 10px;margin-bottom:10px;border-radius:8px;border:1px solid #b99d6355;background:#0c1816;color:#f1e7d6;font:inherit}
+.mh-dialog .mh-quest-card{border:1px solid #ffffff1a;border-radius:8px;padding:8px 10px;margin-bottom:6px;background:#0f1b18b0}
+.mh-dialog .mh-quest-card h4{margin:0 0 4px;color:#ffd98a;font-size:14px}
+.mh-dialog .mh-quest-card p{margin:2px 0;font-size:12px;color:#cfc8b2}
+.mh-dialog .mh-quest-card .mh-sub{font-size:12px;color:#a9b8ab;padding:2px 0 2px 8px;border-left:2px solid #b99d6355}
+#mhToast{position:absolute;left:50%;bottom:120px;transform:translateX(-50%);background:#0d1a17e8;border:1px solid #c9b784;color:#ffe3a3;padding:7px 16px;border-radius:20px;font-size:13px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap;max-width:92%;overflow:hidden;text-overflow:ellipsis}
+#mhToast.on{opacity:1}
+/* XP 條 + badge + disabled */
+#mhHud .mh-bar.xp{height:8px}
+#mhHud .mh-bar.xp i{background:linear-gradient(#bfe784,#5f9e32)}
+#mhHud .mh-bar.xp span{font-size:9px}
+.mh-dialog .badge{display:inline-block;padding:1px 7px;border-radius:10px;font-size:10px;font-weight:600}
+.mh-dialog .badge.pass{background:#123a22;color:#7ddc98}
+.mh-dialog .badge.warn{background:#3a2e12;color:#f0c674}
+.mh-dialog button:disabled,#mx_skillshow button:disabled{opacity:.45;cursor:not-allowed}
+/* NPC 多頁對話選項 */
+#talk{max-height:70%;overflow:auto;width:min(560px,92%)}
+.mh-npc-opts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.mh-npc-opt{text-align:left;padding:6px 10px;background:#1f332d;border:1px solid #c9b78477;color:#ffe3a3;font:13px "PingFang TC","Microsoft JhengHei",sans-serif;border-radius:6px;cursor:pointer;white-space:pre-wrap;line-height:1.45}
+.mh-npc-opt:hover{border-color:#ffe3a3;background:#2a443c}
+.mh-npc-opt.extra{border-color:#e5b567;color:#ffe9c0;background:#3a2f1a}
+.mh-npc-questinfo{font-size:12px;color:#9fe3a8;background:#0b1715;border-left:2px solid #c9b784;padding:5px 8px;margin-top:2px;white-space:pre-wrap}

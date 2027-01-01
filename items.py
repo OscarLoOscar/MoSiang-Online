@@ -24,7 +24,7 @@ os.chdir(root.parent/'moxiang-3d')
 sys.path.insert(0,str(Path.cwd()))
 import rig
 poses={}
-for name in ['m001.anm','m002.anm','m003.anm']:
+for name in ['m001.anm','m002.anm','m003.anm','m_gum_02.anm']:
  animation=rig.read_anm(get(name))
  pose=poses[name]=rig.pose(animation,True)
  tracks={track['name']:track for track in animation['tracks']}
@@ -38,7 +38,23 @@ for name in ['m001.anm','m002.anm','m003.anm']:
   if track.get('positions'):
    local[:,:3,3]=[q['position'] for q in track['positions']]
   pose[bone]=pose[parent]@local
+from convert_character import read_geometry
+attack=poses['m_gum_02.anm']
+body={}
+for path in Path('source-samples').glob('m*.mod'):
+ mesh=read_geometry(path.read_bytes())['meshes'][0]
+ vs=np.array(mesh['positions']).reshape(-1,3)
+ if 'face' in path.name:
+  ps=(attack[7]@np.linalg.inv(rig.bones[7][2])@np.c_[vs,np.ones(len(vs))].T)[:,:3].transpose(0,2,1)
+ else:
+  _,ids,weights=rig.rig(path)
+  ps=np.zeros((len(attack[0]),len(vs),3))
+  for i,(count,start) in enumerate(ids):
+   for k,w,x,y,z,*_ in weights[start:start+count]:
+    ps[:,i]+=w*(attack[k]@[x,y,z,1])[:,:3]
+ body[mesh['name']]=base64.b64encode(ps.astype('<f').tobytes()).decode()
 os.chdir(root)
+(root/'strike-data.js').write_text("clips['m_gum_02.anm']="+json.dumps(dict(fps=72,length=len(attack[0]),parts=body)))
 def equipment(id,slot):
  b=get(f'{id}.mod')
  o=32+1452*b[8]

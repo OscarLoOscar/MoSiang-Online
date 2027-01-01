@@ -6,7 +6,7 @@ def read_anm(data):
     for i in range(count):
         flags,size,scale_count,rot_count,pos_count,unknown1,unknown2=struct.unpack_from('<7I',data,offset)
         if scale_count:raise ValueError('Scale tracks not supported by this scoped parser')
-        if size!=152+rot_count*24+pos_count*20 or offset+size+8>len(data):raise ValueError('ANM track length mismatch')
+        if size!=152+rot_count*24+pos_count*20+unknown1*36 or offset+size+8>len(data):raise ValueError('ANM track length mismatch')
         name=data[offset+28:offset+156].split(b'\0')[0].decode('ascii')
         cursor=offset+160;rot=[];pos=[]
         for _ in range(pos_count):
@@ -18,6 +18,7 @@ def read_anm(data):
             if not all(math.isfinite(v) for v in [x,y,z,w]):raise ValueError('Nonfinite quaternion')
             if abs(math.sqrt(x*x+y*y+z*z+w*w)-1)>.02:raise ValueError('Rotation is not a unit quaternion')
             rot.append({'tick':time,'unknown':unknown,'quaternion':[x,y,z,w]});cursor+=24
+        cursor+=unknown1*36  # auxiliary scale records, unused for skeletal poses
         for keys in [rot,pos]:
             if any(a['tick']>b['tick'] for a,b in zip(keys,keys[1:])):raise ValueError('Nonmonotonic key times')
         if cursor!=offset+size+8:raise ValueError('Unconsumed track bytes')

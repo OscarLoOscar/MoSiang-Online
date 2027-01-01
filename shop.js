@@ -35,7 +35,7 @@ function effect(item){
 function refresh(){
  for(const [slot,base] of Object.entries({'武器':null,'衣服':'m_nude','鞋':'m_foots','頭飾':null}))updateSlot(slot,base);
  const s=wallet.state,stats=wallet.stats(s.gear);
- const pools=['hp','mp'].map(k=>labels[k]+' '+s[k]+'/'+stats[k]).join('　');
+ const pools='EXP '+s.xp+'　'+['hp','mp'].map(k=>labels[k]+' '+s[k]+'/'+stats[k]).join('　');
  document.querySelector('#vitals').textContent=pools;
  panel.querySelector('#stats').textContent=pools+'　攻擊 '+stats.min+'–'+stats.max+'　防禦 '+stats.defense+
   '　體力 '+stats.stamina+'　力量 '+stats.strength+'　敏捷 '+stats.agility+'　體質 '+stats.vitality;
@@ -64,6 +64,8 @@ function openShop(actor){
    label.textContent=name+(buy?'':' × '+counts[id]);
    const sub=document.createElement('small');
    sub.textContent=(slot||'補給')+' · '+effect(item)+(!buy&&worn?' · 已裝備':'');
+   const desc=window.MoxiangData&&MoxiangData.item(id)?MoxiangData.item(id).d:'';
+   if(desc){const ds=document.createElement('small');ds.className='desc';ds.textContent=desc;label.append(ds)}
    label.append(sub);line.append(img,label);
    function button(op,title){
     const b=document.createElement('button');b.textContent=title;
@@ -94,3 +96,6 @@ bagButton.onclick=()=>{cancelRoute();openShop();};
 panel.querySelector('header button').onclick=()=>panel.close();
 panel.onclose=()=>canvas.focus();
 refresh();
+
+if(wallet.state.hp===0)showDeath();
+requestAnimationFrame(render);

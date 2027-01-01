@@ -217,6 +217,7 @@ li{margin:2px 0}
     ['等級／經驗表（progression.js）','✅ 用 characterexppoint 頭 60 級表計 Lv／EXP%，HUD 加咗 EXP 條；升級有提示'],
     ['2D 招式動作','✅ 2D 施放時頭像向目標衝刺＋三圈旋轉刀光（跟流派顏色）＋招式動作名'],
     ['商城行近商人（A14）','✅ 商城買賣要行近對應商人；每間店有「前往（自動行近）」掣，行近後照可買賣；NPC 交易流程保留'],
+    ['NPC 原版多頁對話（dialogue.js）','✅ 用 npc_script #PAGE／#DIALOGUE／#HYPERLINK＋npc_msg＋npc_hypertext 還原 11 個蘭州 NPC 全部分支對話（71:39 頁、77:42 頁、251:52 頁…共 324 頁）；頁面選項可跳頁／返回，#HYPERLINK type2「武器交易／服飾交易／藥品交易」直接開商店，type3「任務目錄」開任務日誌；另加【交易】【演武場】【武功一覽】【任務日誌】快捷選項同任務狀態提示；對話時自動觸發任務（搵無情→老鐵匠）'],
     ['2D／3D 切換','✅ header「切換 2D／3D」掣：2D 用 Canvas 2D 俯視 mini.png 蘭州地圖畫玩家／NPC／怪物，同 3D 共用 player＋walls＋routeTo，所以 2D 一樣行得、唔穿牆、照樣打怪／對話／買賣']
   ];
   $('hudTable').querySelector('tbody').innerHTML=hudRows.map(r=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('');

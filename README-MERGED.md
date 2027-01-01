@@ -55,3 +55,8 @@
 - `skill-clips.js`（由 `motions.py` 生成，約 5.7 MB）：從 character.pak 抽出 `M_gum_01/03/04`、`M_kwon_01..04` 用 `moxiang-3d/rig.py`＋source-samples 骨架蒙皮烘成 7 段 clips（fps ×2.4＝72，同 strike-data 手感一致）。
 - `skills.js` 施放時設定 `window.mhSkillClip`，`game.js` 3D loop 會用該 clip 覆蓋玩家動作（劍流派 → m_gum_01..04；拳 → m_kwon_01..04；刀/槍/弓/暗器暫借用）。第 5 招重用第 4 段；`m_gum_02.anm` 沿用 strike-data.js。
 - 2D 模式唔顯示角色骨架動作，繼續用 DOM FX。
+
+### NPC 原版分支對話（本輪修正）
+- 之前問題：每個 NPC 得 2 段固定文字，按「繼續對話」去到第二頁只有一句「想知道甚麼呀？」就冇選項／內容。
+- 修正：`npcdialog.py` → `npc-dialogue.js`（由 `npc_script.txt` 每行 `#PAGE { #PAGEINFO/#DIALOGUE/#HYPERLINK }`＋`npc_msg.txt` 內文＋`npc_hypertext.txt` 選項標籤生成；11 個蘭州 NPC 共 324 頁、437 選項）。
+- `dialogue.js` 取代舊 `greet()`：多頁分支、返回、告辭；type2 交易鍵開商店（武器／服飾／飾品／藥品／書籍交易）；type3 任務目錄開任務日誌；另加【交易】【演武場修練】【武功一覽】【任務日誌】快捷選項＋任務狀態提示；開對話自動 `MQuests.onTalk()`。

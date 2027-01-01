@@ -116,3 +116,10 @@
 .mh-dialog .badge.pass{background:#123a22;color:#7ddc98}
 .mh-dialog .badge.warn{background:#3a2e12;color:#f0c674}
 .mh-dialog button:disabled,#mx_skillshow button:disabled{opacity:.45;cursor:not-allowed}
+/* NPC 多頁對話選項 */
+#talk{max-height:70%;overflow:auto;width:min(560px,92%)}
+.mh-npc-opts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.mh-npc-opt{text-align:left;padding:6px 10px;background:#1f332d;border:1px solid #c9b78477;color:#ffe3a3;font:13px "PingFang TC","Microsoft JhengHei",sans-serif;border-radius:6px;cursor:pointer;white-space:pre-wrap;line-height:1.45}
+.mh-npc-opt:hover{border-color:#ffe3a3;background:#2a443c}
+.mh-npc-opt.extra{border-color:#e5b567;color:#ffe9c0;background:#3a2f1a}
+.mh-npc-questinfo{font-size:12px;color:#9fe3a8;background:#0b1715;border-left:2px solid #c9b784;padding:5px 8px;margin-top:2px;white-space:pre-wrap}

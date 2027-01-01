@@ -43,3 +43,17 @@ for(const goal of [{x:104,z:56},{x:125,z:60}]){
 }
 const islands={clear:(x,z)=>x>0&&x<5&&z>0&&z<5&&(x<2||x>3)};
 assert.deepEqual(routeTo(islands,{x:1,z:1},{x:4,z:1}).next().value,[]);
+const npc=Function(fs.readFileSync('npc-data.js','utf8')+';return npcData')();
+assert.equal(npc.actors.length,11);
+for(const actor of npc.actors){
+ assert(actor.text[0]);
+ const model=npc.models[actor.ref];
+ assert(model.parts.some(part=>{
+  const frames=Buffer.from(part.frames,'base64');
+  const size=part.uv.length*6;
+  assert.equal(frames.length,model.length*size);
+  return !frames.subarray(0,size).equals(frames.subarray(size,2*size));
+ }));
+ const path=plan(spawn,actor);
+ assert.deepEqual(path.at(-1),actor);
+}

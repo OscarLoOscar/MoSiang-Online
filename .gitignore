@@ -9,3 +9,7 @@
 !test.cjs
 !objects.py
 !path.js
+!npc.js
+!npc.py
+!read_anm.py
+!pak_reader.py

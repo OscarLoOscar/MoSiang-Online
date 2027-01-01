@@ -60,7 +60,10 @@ window.addEventListener('keydown',e=>{if(e.target instanceof Element&&e.target.m
 window.addEventListener('keyup',e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key));
 window.addEventListener('blur',()=>{keys.clear();drag=null;});document.addEventListener('visibilitychange',()=>{keys.clear();last=0;});
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
-canvas.addEventListener('pointerdown',e=>{canvas.focus();if(e.button===2){drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);return;}if(e.button!==0)return;const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);raycaster.setFromCamera(pointer,camera);const hit=new THREE.Vector3();const pick=raycaster.intersectObjects(surfaces,false)[0];if(pick&&hit.copy(pick.point)){cancelRoute();
+canvas.addEventListener('pointerdown',e=>{canvas.focus();if(e.button===2){drag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);return;}if(e.button!==0)return;const r=canvas.getBoundingClientRect();pointer.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);raycaster.setFromCamera(pointer,camera);const hit=new THREE.Vector3();const pick=raycaster.intersectObjects(surfaces,false)[0];
+ const person=raycaster.intersectObjects(npcs.meshes,false)[0];
+ if(person&&(!pick||person.distance<pick.distance)){visit(person.object.userData.actor);return;}
+ if(pick&&hit.copy(pick.point)){cancelRoute();
  const goal={x:hit.x,z:hit.z};
  search=routeTo(walls,player.position.clone(),goal);
  destination.position.set(goal.x,elevation(goal.x,goal.z)+.02,goal.z);
@@ -102,7 +105,30 @@ function animateActor(dt,next){
  }
 }
 let search=null,route=[],failedUntil=0;
+const npcs=createNPCs(),talk=document.querySelector('#talk');
+let visitor=null;
+function visit(actor){
+ cancelRoute();canvas.focus();visitor=actor;
+ search=routeTo(walls,player.position.clone(),actor);
+ destination.position.set(actor.x,elevation(actor.x,actor.z)+.02,actor.z);
+ destination.visible=true;
+}
+function greet(actor){
+ cancelRoute();
+ player.rotation.y=Math.atan2(player.position.x-actor.x,player.position.z-actor.z);
+ talk.querySelector('strong').textContent=actor.name;
+ const more=talk.querySelector('#more');
+ function page(i){
+  talk.querySelector('p').textContent=actor.text[i];
+  more.hidden=!actor.text[i+1];
+  more.onclick=()=>page(i+1);
+ }
+ page(0);talk.hidden=false;
+}
+document.querySelector('#bye').onclick=()=>{talk.hidden=true;canvas.focus();};
+window.addEventListener('keydown',e=>{if(e.key==='Escape')cancelRoute();});
 function cancelRoute(){
+ visitor=null;talk.hidden=true;
  search=null;route=[];target=null;destination.visible=false;failedUntil=0;
 }
 function advanceSearch(now){
@@ -118,6 +144,7 @@ function advanceSearch(now){
  }while(performance.now()<end);
 }
 function render(now){const oldX=player.position.x,oldZ=player.position.z;const dt=last?Math.min((now-last)/1000,.05):0;last=now;const right=Number(keys.has('d')||keys.has('ArrowRight'))-Number(keys.has('a')||keys.has('ArrowLeft')),forward=Number(keys.has('w')||keys.has('ArrowUp'))-Number(keys.has('s')||keys.has('ArrowDown'));let dx=right*Math.cos(yaw)-forward*Math.sin(yaw),dz=-right*Math.sin(yaw)-forward*Math.cos(yaw),remaining=Infinity;if(right||forward)cancelRoute();
+if(visitor&&Math.hypot(visitor.x-player.position.x,visitor.z-player.position.z)<=1.85&&visible(walls,player.position,visitor))greet(visitor);
 advanceSearch(now);
 if(target){dx=target.x-player.position.x;dz=target.z-player.position.z;remaining=Math.hypot(dx,dz);}const length=Math.hypot(dx,dz);
 const step=Math.min(dt*(keys.has('Shift')?5:1.95),remaining);
@@ -128,7 +155,7 @@ if(target){
  player.position.z+=dz*fraction;
  if(fraction===1){
   target=route.shift();
-  if(!target)cancelRoute();
+  if(!target&&!visitor)cancelRoute();
  }
 }else if(length){
  walls.move(player.position,dx/length*step,dz/length*step);
@@ -136,5 +163,5 @@ if(target){
 moving=oldX!==player.position.x||oldZ!==player.position.z;
 if(moving)player.rotation.y=Math.atan2(-dx,-dz);
 animateActor(dt,moving?(keys.has('Shift')?'m003.anm':'m002.anm'):'m001.anm');
-player.position.y=elevation(player.position.x,player.position.z);pin.style.left=player.position.x/6.144+"%";pin.style.top=player.position.z/6.144+"%";const focus=player.position.clone().add(new THREE.Vector3(0,1.12,0));camera.position.copy(focus).add(new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch)*distance,Math.sin(pitch)*distance,Math.cos(yaw)*Math.cos(pitch)*distance));camera.lookAt(focus);sun.position.set(player.position.x-7,player.position.y+14,player.position.z+8);sun.target.position.copy(player.position);document.querySelector('#position').textContent=`X ${player.position.x.toFixed(1)} · Z ${player.position.z.toFixed(1)}`;document.querySelector('#state').textContent=search?'尋路中':now<failedUntil?'無法到達':moving?(keys.has('Shift')?'跑步':'行走'):'待機';document.querySelector('#heading').textContent=['北','東','南','西'][((Math.round(yaw/(Math.PI/2))%4)+4)%4];renderer.render(scene,camera);requestAnimationFrame(render);}
+player.position.y=elevation(player.position.x,player.position.z);pin.style.left=player.position.x/6.144+"%";pin.style.top=player.position.z/6.144+"%";const focus=player.position.clone().add(new THREE.Vector3(0,1.12,0));camera.position.copy(focus).add(new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch)*distance,Math.sin(pitch)*distance,Math.cos(yaw)*Math.cos(pitch)*distance));camera.lookAt(focus);sun.position.set(player.position.x-7,player.position.y+14,player.position.z+8);sun.target.position.copy(player.position);document.querySelector('#position').textContent=`X ${player.position.x.toFixed(1)} · Z ${player.position.z.toFixed(1)}`;document.querySelector('#state').textContent=search?'尋路中':now<failedUntil?'無法到達':moving?(keys.has('Shift')?'跑步':'行走'):'待機';document.querySelector('#heading').textContent=['北','東','南','西'][((Math.round(yaw/(Math.PI/2))%4)+4)%4];npcs.update(now);renderer.render(scene,camera);requestAnimationFrame(render);}
 reset();requestAnimationFrame(render);

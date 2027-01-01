@@ -22,11 +22,11 @@
   var ART = window.ART2D || null;
 
   // ---------- 世界座標 → 背景圖像素（以 01_蘭州.png 1672×941 校準）----------
-  var MAP = { cx: 500, cy: 380, wx0: 55, wz0: 50, sx: 3.82, sz: 2.78 };
+  var MAP = { cx: 0, cy: 0, wx0: 0, wz0: 0, sx: 0.8333, sz: 0.8333 };
   function worldToBg(wx, wz) { return { x: MAP.cx + (wx - MAP.wx0) * MAP.sx, y: MAP.cy + (wz - MAP.wz0) * MAP.sz }; }
   function bgToWorld(bx, by) { return { x: MAP.wx0 + (bx - MAP.cx) / MAP.sx, z: MAP.wz0 + (by - MAP.cy) / MAP.sz }; }
 
-  var active = false, raf = 0, hover = null, zoom = 1.0;
+  var active = false, raf = 0, hover = null, zoom = 2.2;
   var W = 800, H = 500, DPR = 1;
   var skinIdx = 0, bgIdx = 0;
   try { skinIdx = Math.max(0, Number(localStorage.getItem('mh.2dSkin')) || 0); } catch (e) {}
@@ -48,9 +48,12 @@
   }
   // 蘭州 NPC（actor.id）→ ART2D.npcs index（部分用同角色類型替代 sprite）
   var NPC_ART = { 71: 0, 72: 2, 73: 5, 74: 4, 75: 1, 77: 9, 79: 3, 81: 10, 235: 14, 251: 12, 270: 11 };
+  // 唔用 gpt_2D_picture 手繪圖：2D 模式改用原版 mini.png 地圖＋原本標記（NPC 金點／怪物紅點／玩家頭像標記）
+  bgImgs = [load('mini.png')];
+  skinImgs = []; monImgs = []; npcImgs = [];
   var LZ_BG = 0;
   if (ART && ART.backgrounds) { var bi = ART.backgrounds.findIndex(function (b) { return b.name === '蘭州'; }); if (bi >= 0) LZ_BG = bi; }
-  if (bgIdx >= (ART ? ART.backgrounds.length : 0)) bgIdx = LZ_BG;
+  bgIdx = 0;
   if (skinIdx >= (ART ? ART.characters.length : 0)) skinIdx = 0;
 
   function resize() {
@@ -130,7 +133,7 @@
       else ctx.drawImage(img, sx - w / 2, sy - h, w, h);
       ctx.restore();
     } else {
-      ctx.beginPath(); ctx.arc(sx, sy - h * 0.4, Math.max(6, h * 0.16), 0, Math.PI * 2);
+      ctx.beginPath(); ctx.arc(sx, sy - h * 0.35, Math.max(8, h * 0.22), 0, Math.PI * 2);
       ctx.fillStyle = opts.color || '#c9a45c'; ctx.fill();
       ctx.lineWidth = 2; ctx.strokeStyle = '#fff3cf'; ctx.stroke();
     }
@@ -313,8 +316,8 @@
   stage.appendChild(bar);
   function refreshBar() {
     var sb = bar.querySelector('[data-2d="skin"]'), bb = bar.querySelector('[data-2d="bg"]');
-    if (sb) sb.textContent = '造型：' + (ART && ART.characters[skinIdx] ? ART.characters[skinIdx].variant.split('・').pop() : '藍衣');
-    if (bb) bb.textContent = '背景：' + (ART && ART.backgrounds[bgIdx] ? ART.backgrounds[bgIdx].name : '蘭州') + (bgIdx !== LZ_BG ? '（預覽）' : '');
+    if (sb) sb.textContent = '原版 2D';
+    if (bb) bb.textContent = '地圖：蘭州（原版 mini.png）';
   }
   function toast(msg) {
     var t = doc.getElementById('mhToast');

@@ -343,13 +343,68 @@
   $('a2dActions').addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b) return;
     var act = b.getAttribute('data-act');
-    if (act === 'char' || act === 'bag' || act === 'equip') { if (window.MHud) MHud.openBag(); }
+    if (act === 'bag') { if (window.MHud) MHud.openBag(); }
+    else if (act === 'char') { openCharPanel(); }
+    else if (act === 'equip') { openEquipPanel(); }
     else if (act === 'quest') { if (window.MHud) MHud.openQuestLog(); }
     else if (act === 'skills') { if (window.MSkills) MSkills.openShowcase(MSkills.activeSchool()); }
     else if (act === 'map') { openWorldOverlay(); }
     else if (act === 'full') { var fb = $('fullscreen'); if (fb) fb.click(); }
     else if (act === 'settings') { openSettings(); }
   });
+
+  // 角色資料面板（Alpha 分工：角色／行囊／裝備分開）
+  function mkDlg(id, title) {
+    var d = $(id);
+    if (!d) {
+      d = doc.createElement('dialog'); d.id = id; d.className = 'mh-dialog';
+      d.innerHTML = '<div class="mh-head"><h3>' + title + '</h3><span></span><button type="button" data-close>關閉</button></div><div class="mh-body"></div>';
+      doc.body.appendChild(d);
+      d.addEventListener('click', function (e) {
+        if (e.target.closest('[data-close]')) { d.close(); return; }
+        var op = e.target.closest('[data-equip]'); if (op) {
+          var iid = op.getAttribute('data-equip'); var err = wallet.change('equip', Number(iid));
+          if (err) toast(err); try { refresh(); } catch (er) {}
+          render(d, function (e2) { d.querySelector('.mh-body').onclick = e2; });
+        }
+      });
+      d.addEventListener('keydown', function (e) { if (e.key === 'Escape') return; e.stopPropagation(); }, true);
+    }
+    var wire = function (e) {
+      var op = e.target.closest('[data-equip]'); if (!op) return;
+      var iid = op.getAttribute('data-equip'); var err = wallet.change('equip', Number(iid));
+      if (err) toast(err); try { refresh(); } catch (er) {}
+      d.querySelector('.mh-body').onclick = wire; render();
+    };
+    function render() {
+      d.querySelector('.mh-body').innerHTML = '';
+      d.querySelector('.mh-body').appendChild(document.createRange().createContextualFragment(renderHtml()));
+      d.querySelector('.mh-body').onclick = wire;
+    }
+    var renderHtml = function () { return ''; };
+    d.__open = function (html) { renderHtml = function () { return html; }; render(); if (!d.open) d.showModal(); };
+    return d;
+  }
+  function openCharPanel() {
+    var d = mkDlg('a2dChar', '人物資料');
+    var s = wallet.state, st = wallet.stats(s.gear), info = window.MProg ? MProg.info(s.xp || 0) : { level: 1, into: 0, need: 1 };
+    var html = '<div class="mh-stats">無名少俠 · Lv.' + info.level + ' · ' + (SCHOOL_NAME[window.MSkills ? MSkills.activeSchool() : 'sword'] || '') +
+      '<br>生命 ' + s.hp + ' / ' + st.hp + '　護體 ' + (st.stamina || 100) + '　內力 ' + s.mp + ' / ' + st.mp + '　經驗 ' + info.into + ' / ' + info.need + '（' + Math.round(info.progress * 100) + '%）' +
+      '<br>戰鬥力 ' + (window.MHud ? MHud.powerOf(st) : 0) + '　最低攻擊 ' + st.min + '　最高攻擊 ' + st.max + '　防禦 ' + st.defense +
+      '<br>力量 ' + st.strength + '　敏捷 ' + st.agility + '　體質 ' + st.vitality + '　體力 ' + st.stamina + '　銀兩 ' + s.silver.toLocaleString('en-US') + '</div>' +
+      '<div class="mh-sec">裝備中</div>' + (Object.keys(s.gear).length ? Object.keys(s.gear).map(function (k) { var it = catalog[s.gear[k]]; return '<div class="mh-item">' + (it ? '<img src="' + it.icon + '" alt="">' : '') + '<div class="mh-txt"><div class="mh-name">' + k + '：' + (it ? it.name : s.gear[k]) + '</div></div></div>'; }).join('') : '<div class="mh-empty">未裝備任何物品</div>');
+    d.__open(html);
+  }
+  function openEquipPanel() {
+    var d = mkDlg('a2dEquip', '裝備');
+    var s = wallet.state, ids = Object.keys(s.bag).filter(function (id) { return catalog[id] && catalog[id].slot && s.bag[id] > 0; });
+    var html = '<div class="mh-sec">身上裝備</div><div class="mh-stats">' + (Object.keys(s.gear).length ? Object.keys(s.gear).map(function (k) { var it = catalog[s.gear[k]]; return k + '：' + (it ? it.name : s.gear[k]); }).join('　·　') : '未有裝備') + '</div>' +
+      '<div class="mh-sec">背包中可裝備物品（' + ids.length + '）</div>' + (ids.length ? '<div class="mh-items">' + ids.map(function (id) {
+        var it = catalog[id], worn = s.gear[it.slot] === Number(id);
+        return '<div class="mh-item"><img src="' + it.icon + '" alt=""><div class="mh-txt"><div class="mh-name">' + it.name + ' <span class="mh-qty">× ' + s.bag[id] + '</span></div><div class="mh-meta">' + it.slot + ' · ' + (it.bonus ? Object.keys(it.bonus).map(function (b) { return b + ' +' + it.bonus[b]; }).join(' · ') : '') + '</div></div><div class="mh-acts"><button type="button" data-equip="' + id + '">' + (worn ? '卸下' : '裝備') + '</button></div></div>';
+      }).join('') + '</div>' : '<div class="mh-empty">背包冇可裝備物品 — 去商城買武器／衣服／鞋／頭飾</div>');
+    d.__open(html);
+  }
 
   // 設定選單
   var setEl = null;

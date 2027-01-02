@@ -288,14 +288,22 @@
       });
     } catch (e) {}
   }
+  function trainFee(id) {
+    var layer = layerOf(id);
+    var row = window.SURYUN && SURYUN[id];
+    if (!row || !row.stages || !row.stages.length) return 100;
+    if (layer < 7) return row.stages[0].money;
+    if (layer < 12) return row.stages[1].money;
+    return row.stages[2].money;
+  }
   function train(id) {
     id = Number(id);
     var def = defOf(id); if (!def) return false;
     if (def.isTrue) { toast('真技唔可以修練，要將基礎招式練到 12 層領悟'); return false; }
     var s = wallet.state;
     if (layerOf(id) >= 12) { toast('「' + def.name + '」已 12 層滿層'); return false; }
-    var fee = 100;
-    if (s.silver < fee) { toast('銀兩不足（演武場修練一次需要 100 兩）'); return false; }
+    var fee = trainFee(id);
+    if (s.silver < fee) { toast('銀兩不足（演武場修練一次需要 ' + fee + ' 兩）'); return false; }
     var next = structuredClone(s);
     next.silver -= fee;
     var err = wallet.commit(next); if (err) { toast(err); return false; }
@@ -412,7 +420,7 @@
           (locked
             ? '<button type="button" disabled>未領悟</button><span class="mh-sk-layer" style="color:#d9a0a0">要將「' + esc(defOf(def.baseId) ? defOf(def.baseId).name : '') + '」練到 12 層（而家 ' + layerOf(def.baseId) + ' 層）</span>'
             : '<button type="button" data-cast="' + def.id + '">施放</button><span class="mh-sk-layer">' + (def.isTrue ? '已領悟真技' : '第 ' + layer + ' 層' + (layer < 12 ? '（熟練 ' + (xp % 5) + '/5）' : '（滿層）')) + '</span>') +
-          (!def.isTrue && layer < 12 ? '<button type="button" data-train="' + def.id + '" title="演武場修練：100 兩 +1 層">演武場修練 100兩</button>' : '') +
+          (!def.isTrue && layer < 12 ? '<button type="button" data-train="' + def.id + '" title="演武場修練：' + trainFee(def.id) + ' 兩 +1 層">演武場修練 ' + trainFee(def.id) + '兩</button>' : '') +
           '</div></div>';
       }
       html += '<div class="mh-skill-branch"><h4>第 ' + (i + 1) + ' 招 · <b>' + esc(br.base.name) + '</b> <span style="color:#a9b8ab">（韓文原名：' + esc(br.kr) + '；快捷鍵 ' + (i + 1) + '）</span></h4>' +
@@ -424,6 +432,7 @@
   window.MSkills = {
     cast: cast,
     train: train,
+    trainFee: trainFee,
     openShowcase: openShowcase,
     setSchool: setSchool,
     activeSchool: function () { return activeSchool; },

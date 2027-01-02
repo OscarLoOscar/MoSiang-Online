@@ -1,10 +1,22 @@
-// Provisional walkable locations beyond the east gate. One persistent record per spawn.
-const spawns=[[186,76],[194,84],[205,72],[208,91],[221,80]].map(([x,z],i)=>({
- id:90001+i,kind:i+1,x,z,scale:1,yaw:90,monster:true
+// Same-name field packs. 小呆呆 / 雙雙 / 大呆呆 each have two camps. None sit on city gates.
+const FIELD_SPAWNS=[
+ [1,216,220],[1,218.3,219.3],[1,208,227.4],[1,212.9,219.1],[1,215.3,216.9],[1,218.8,216.1],
+ [1,83.1,480.9],[1,80,483.2],[1,77,481],[1,78.1,477.4],[1,81.8,477.4],
+ [2,303.1,120.9],[2,300,123.2],[2,297,121],[2,298.1,117.4],[2,301.8,117.4],
+ [3,343.1,260.9],[3,340.7,263.1],[3,337.7,262.2],[3,336.9,259.1],[3,339.3,256.9],[3,342.3,257.8],
+ [3,483.1,140.9],[3,479.1,143.1],[3,476.9,139.1],[3,480.9,136.9],
+ [4,232,374],[4,233.2,377],[4,230.4,376.8],[4,228.8,374.5],[4,229.7,371.8],[4,230.1,368.3],[4,227.1,370.5],
+ [5,403.1,460.9],[5,400,463.2],[5,397,461],[5,398.1,457.4],[5,401.8,457.4],
+ [5,507.1,380.9],[5,501.4,388.3],[5,504,380],[5,504.9,376.9]
+];
+const spawns=FIELD_SPAWNS.map(([kind,x,z],i)=>({
+ id:90001+i,kind,x,z,scale:1,yaw:90,monster:true
 }));
 const QUEST_REGEN={1:163,2:162,3:164,4:165,5:179,6:180,7:179,8:180,9:399,10:399,11:399,12:400,13:400,14:400,15:400,16:400};
+const QUEST_SPOTS=[[208.4,222.5],[208,220],[208.4,217.5],[209.5,215.3],[211.3,213.5],[213.5,212.4],[216,212],[218.5,212.4],[220.7,213.5],[207.1,226.5],[205.5,223.4],[205,220],[205.5,216.6],[207.1,213.5],[209.5,211.1],[212.6,209.5]];
 for(const [rid,kind] of Object.entries(QUEST_REGEN)){
- spawns.push({id:91000+Number(rid),kind:Number(kind),x:188+Number(rid)*1.4,z:70,scale:1,yaw:90,monster:true,questRegen:Number(rid),regenOn:false});
+ const spot=QUEST_SPOTS[Number(rid)-1];
+ spawns.push({id:91000+Number(rid),kind:Number(kind),x:spot[0],z:spot[1],scale:1,yaw:90,monster:true,questRegen:Number(rid),regenOn:false});
 }
 function monsterInfo(kind){return (typeof MONSTER_INFO!=='undefined'&&MONSTER_INFO[kind])||(typeof window!=='undefined'&&window.MONSTER_INFO&&window.MONSTER_INFO[kind])||null;}
 function beastOf(mob){

@@ -135,6 +135,19 @@ assert.equal(hero.tickVitals(1,true),false);
 assert.equal(stats().defense,0);
 assert.deepEqual(inventory(catalog,storage).state,hero.state);
 const {beasts,spawns,exchange,health}=Function('window', fs.readFileSync('monster-data.js','utf8')+';'+fs.readFileSync('drops-data.js','utf8')+';'+fs.readFileSync('combat.js','utf8')+';return {beasts,spawns,exchange,health}')(global);
+const field=spawns.filter(s=>!s.questRegen);
+assert.equal(field.length,42);
+for(const kind of [1,2,3,4,5]){
+ const n=field.filter(s=>s.kind===kind).length;
+ assert(n>=4&&n<=14,'kind '+kind+' count '+n);
+}
+assert.equal(field.filter(s=>s.kind===1).length,11);
+assert.equal(field.filter(s=>s.kind===3).length,10);
+assert.equal(field.filter(s=>s.kind===5).length,9);
+const gates=[[186,76],[121.3,244.6],[60.9,241.5],[188.5,55.9],[94,84]];
+for(const mob of field){
+ assert(gates.every(([x,z])=>Math.hypot(mob.x-x,mob.z-z)>=20),'gate spawn '+mob.id);
+}
 for(const mob of spawns){
  assert(plan(spawn,mob).length,'unreachable '+mob.kind);
  const spec=beasts[mob.kind]||beasts[1];
@@ -260,4 +273,40 @@ assert.equal(exchange(next,mob,attr,31003),null);
  assert(q30.subquests.some(s=>(s.triggers||[]).some(t=>(t.actions||[]).some(a=>a.cmd==='*REGENMONSTER'))));
  regen.regenOn=true;
  assert.equal(health({encounters:{}},regen,1), (MONSTER_INFO[regen.kind]||MONSTER_INFO[1]).hp);
+}
+
+{
+ Function(fs.readFileSync('suryun-data.js','utf8'))();
+ Function(fs.readFileSync('titan-data.js','utf8'))();
+ Function(fs.readFileSync('titan-rule.js','utf8'))();
+ Function(fs.readFileSync('titan-spell.js','utf8'))();
+ assert.equal(SURYUN[100].stages[0].money,500);
+ assert.equal(SURYUN[100].stages[1].money,3000);
+ assert.equal(SURYUN[100].stages[2].money,5000);
+ assert.equal(TITAN_LIST.length,57);
+ assert.equal(TITAN_RULE.TITAN_MAINTAIN_TIME,600000);
+ assert.equal(TITAN_SPELL[17],15);
+ assert.equal(TITAN_SPELL[20],550);
+ const store={};
+ global.localStorage={getItem:k=>store[k]||null,setItem:(k,v)=>{store[k]=String(v)},removeItem:k=>{delete store[k]}};
+ global.wallet={state:{silver:1000},commit(next){this.state=next;return ''}};
+ global.player={position:{x:94,z:84}};
+ global.refresh=()=>{};
+ Function(fs.readFileSync('titan.js','utf8'))();
+ assert.equal(MTitan.spellCost(),15);
+ global.LZ_MAP=99;
+ assert.equal(MTitan.spellCost(),550);
+ global.LZ_MAP=17;
+ assert.equal(MTitan.recall(1),'');
+ assert.equal(wallet.state.silver,985);
+ assert.equal(MTitan.state().id,1);
+ assert.equal(MTitan.state().fuel,100);
+ MTitan.dismiss();
+ assert.equal(MTitan.state(),null);
+ const need=JSON.parse(fs.readFileSync('asset-need.json','utf8'));
+ assert(need.ttbCopied.includes(17));
+ assert(need.bgm.includes('bg_17.mp3'));
+ assert.equal(need.skillWavs.length,22);
+ assert(fs.existsSync('maps/client/17.ttb'));
+ assert(fs.existsSync('audio/bgm/bg_field.mp3'));
 }

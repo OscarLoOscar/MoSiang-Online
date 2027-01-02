@@ -62,3 +62,7 @@
 !alpha-ui/
 !alpha-ui/**
 !background_lao.jpeg
+!titan.js
+!tables.py
+!prep_assets.py
+!prep_map.py

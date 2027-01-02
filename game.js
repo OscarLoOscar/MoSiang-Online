@@ -172,6 +172,7 @@ moving=oldX!==player.position.x||oldZ!==player.position.z;
 if(moving)player.rotation.y=Math.atan2(-dx,-dz);
 if(typeof tickAI==='function')tickAI(dt);
 if(window.MSys&&MSys.tickPet)MSys.tickPet();
+if(window.MTitan&&MTitan.tick)MTitan.tick(dt);
 const fighting=fight(dt);
 if(moving||fighting)sitting=false;
 if(wallet.tickVitals&&wallet.tickVitals(dt,sitting)){

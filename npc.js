@@ -19,7 +19,50 @@ if(typeof npcData!=='undefined'){
 }
 if(typeof npcData!=='undefined'&&window.LZ_MAP&&window.LZ_MAP!==17)npcData.actors=[];
 if(typeof spawns!=='undefined'&&window.LZ_MAP&&window.LZ_MAP!==17)spawns.length=0;
+if(typeof npcData!=='undefined'&&(!window.LZ_MAP||window.LZ_MAP===17)){
+ const keep=new Set([71,72,73,74,75,77,79,81,235,250,251,289]);
+ const changan=npcData.actors.find(a=>a.id===1091);
+ const zhang=npcData.actors.find(a=>a.id===270);
+ if(changan&&zhang){zhang.x=6941*0.012;zhang.z=10675*0.012;}
+ const warp=new Set([1032,1033,1034,1091,1106,622,624,626]);
+ const others=npcData.actors.filter(a=>!keep.has(a.id)&&a.id!==270&&!warp.has(a.id));
+ const col=[],row=[];
+ for(let z=188;z<=248;z+=4)if(z!==216)col.push([204,z]);
+ for(let x=174;x<=202;x+=4)row.push([x,216]);
+ others.forEach((a,i)=>{
+  const slot=i%2===0?col[Math.floor(i/2)]:row[Math.floor(i/2)];
+  if(!slot)return;
+  a.x=slot[0];a.z=slot[1];
+ });
+}
+function placeWarpActors(){
+ if(typeof npcData==='undefined'||typeof walls==='undefined')return;
+ const ids=[1032,1033,1034,1091,1106,622,624,626];
+ const key='mh.warpSpots.v1';
+ let saved={};
+ try{saved=JSON.parse(localStorage.getItem(key)||'{}')||{};}catch(e){saved={};}
+ const used=[];
+ for(const id of ids){
+  const actor=npcData.actors.find(a=>a.id===id);
+  if(!actor)continue;
+  const prev=saved[id];
+  if(prev&&walls.clear(prev.x,prev.z)){actor.x=prev.x;actor.z=prev.z;}
+  else{
+   let placed=null;
+   for(let n=0;n<120&&!placed;n++){
+    const x=28+Math.random()*556,z=28+Math.random()*556;
+    if(!walls.clear(x,z))continue;
+    if(used.some(p=>Math.hypot(p.x-x,p.z-z)<10))continue;
+    placed={x:+x.toFixed(2),z:+z.toFixed(2)};
+   }
+   if(placed){actor.x=placed.x;actor.z=placed.z;saved[id]=placed;}
+  }
+  used.push({x:actor.x,z:actor.z});
+ }
+ try{localStorage.setItem(key,JSON.stringify(saved));}catch(e){}
+}
 function createNPCs(){
+ placeWarpActors();
  const meshes=[],people=[],menu=document.querySelector('#people');
  function nudge(actor){
   if(typeof walls==='undefined'||walls.clear(actor.x,actor.z))return;

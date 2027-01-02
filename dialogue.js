@@ -82,6 +82,7 @@
     var isMerchant = typeof catalog !== 'undefined' && Object.keys(catalog).some(function (id) { return catalog[id].merchant === actor.id; });
     if (isMerchant) extras.push(['【交易】買賣物品', function () { talk.hidden = true; if (typeof openShop === 'function') openShop(actor); }]);
     if (actor.id === 270 && window.MSkills) extras.push(['【演武場】修練武功／武功展示', function () { closeTalk(); MSkills.openShowcase(MSkills.activeSchool()); }]);
+    if (actor.id === 270 && window.MTitan) extras.push(['【泰坦】召喚／收回', function () { if (MTitan.state()) MTitan.dismiss(); else MTitan.recall(1); }]);
     if (actor.id === 75 && window.MSkills) extras.push(['【武功祕笈】睇全部武功一覽', function () { closeTalk(); MSkills.openShowcase('sword'); }]);
     if (actor.id === 79 && window.MSys) extras.push(['【錢莊】存放／取出物品', function () { MSys.openBank(); }]);
     if (actor.id === 235 && window.MSys) extras.push(['【寵物】召喚寵物', function () { MSys.summonPet(1); }]);

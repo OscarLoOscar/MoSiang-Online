@@ -4,7 +4,8 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 def extras(get,tex,url,enc,world,get_index,map_id=17):
-    root=Path.home()/f'Downloads/客户端/resource/map/{map_id}.ttb'
+    local=Path(__file__).resolve().parent/'maps'/'client'/f'{map_id}.ttb'
+    root=local if local.exists() else Path.home()/f'Downloads/客户端/resource/map/{map_id}.ttb'
     grid=np.fromfile(root,'<u2',1024**2,offset=8).reshape(1024,1024)
     assert grid.max()==1
     mask=Image.fromarray(grid.astype('B')).resize((6144,6144),Image.Resampling.NEAREST)

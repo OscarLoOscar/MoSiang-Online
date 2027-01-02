@@ -18,6 +18,7 @@ for(const [rid,kind] of Object.entries(QUEST_REGEN)){
  const spot=QUEST_SPOTS[Number(rid)-1];
  spawns.push({id:91000+Number(rid),kind:Number(kind),x:spot[0],z:spot[1],scale:1,yaw:90,monster:true,questRegen:Number(rid),regenOn:false});
 }
+if(window.LZ_MAP&&window.LZ_MAP!==17)spawns.length=0;
 function monsterInfo(kind){return (typeof MONSTER_INFO!=='undefined'&&MONSTER_INFO[kind])||(typeof window!=='undefined'&&window.MONSTER_INFO&&window.MONSTER_INFO[kind])||null;}
 function beastOf(mob){
  const baked=typeof beasts!=='undefined'?(beasts[mob.kind]||null):null;

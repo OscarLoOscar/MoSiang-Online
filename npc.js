@@ -17,8 +17,10 @@ if(typeof npcData!=='undefined'){
   npcData.actors.push({name,id,kind,x:sx*0.012,z:sz*0.012,yaw,scale:kind===31||kind===88?1.1:0.7,ref:donor.ref,prop:true,warp:kind===31||kind===88,text:[name]});
  }
 }
-if(typeof npcData!=='undefined'&&window.LZ_MAP&&window.LZ_MAP!==17)npcData.actors=[];
-if(typeof spawns!=='undefined'&&window.LZ_MAP&&window.LZ_MAP!==17)spawns.length=0;
+if(typeof npcData!=='undefined'&&window.LZ_MAP&&window.LZ_MAP!==17){
+ const rows=(window.MoxiangWorld&&MoxiangWorld.npcsInMap)?MoxiangWorld.npcsInMap(window.LZ_MAP):[];
+ npcData.actors=rows.filter(n=>n.label&&n.label!=='0').map(n=>({name:n.label,id:Number(n.placement_id),kind:Number(n.template_id),x:n.x*0.012,z:n.y*0.012,yaw:Number(n.dir)||0,scale:1,ref:'n001.chx',prop:Number(n.template_id)===30||Number(n.template_id)===31,warp:Number(n.template_id)===31,text:[n.label]}));
+}
 if(typeof npcData!=='undefined'&&(!window.LZ_MAP||window.LZ_MAP===17)){
  const keep=new Set([71,72,73,74,75,77,79,81,235,250,251,289]);
  const changan=npcData.actors.find(a=>a.id===1091);
@@ -78,47 +80,11 @@ function createNPCs(){
    const spec=(typeof MoxiangWorld!=='undefined'&&MoxiangWorld.monster)?MoxiangWorld.monster(actor.kind):null;
    actor.name=(spec&&spec.n)||(beasts[actor.kind]||{}).name||('任務怪 '+actor.kind);
   }
-  const {x,z,name,scale,yaw,ref}=actor;
-  const data=actor.monster?(beasts[actor.kind]||beasts[1]):npcData.models[ref],group=new THREE.Group();
-  group.position.set(x,elevation(x,z),z);
-  group.rotation.y=-yaw*Math.PI/180;
-  group.scale.setScalar(.012*scale);
-  scene.add(group);
-  const materials=data.textures.map(src=>{
-   const map=loader.load(src);
-   map.flipY=false;map.colorSpace=THREE.SRGBColorSpace;
-   map.wrapS=map.wrapT=THREE.RepeatWrapping;
-   return new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide,alphaTest:.35});
-  });
-  let height=0;
-  actor.group=group;
-  if(actor.monster&&!data._framesReady){
-   for(const clip of Object.values(data.actions))clip.frames=clip.frames.map(floats);
-   data._framesReady=true;
-  }
-  for(const [index,part] of data.parts.entries()){
-   const g=new THREE.BufferGeometry(),indices=[],frames=actor.monster?data.actions.idle.frames[index]:floats(part.frames);
-   const n=part.uv.length*1.5;
-   g.setAttribute('uv',new THREE.Float32BufferAttribute(part.uv,2));
-   g.setAttribute('position',new THREE.BufferAttribute(frames.slice(0,n),3));
-   for(const [mat,ids] of part.groups){
-    g.addGroup(indices.length,ids.length,mat);
-    indices.push(...ids);
-   }
-   g.setIndex(indices);g.computeVertexNormals();g.computeBoundingBox();
-   height=Math.max(height,g.boundingBox.max.y);
-   const mesh=new THREE.Mesh(g,materials);
-   mesh.userData={frames,actor,index};mesh.castShadow=true;
-   group.add(mesh);meshes.push(mesh);
-  }
-  const label=document.createElement('button');
-  label.className='nameplate';label.textContent=name;label.hidden=true;
-  if(actor.monster)label.classList.add('beast');
-  label.onclick=()=>visit(actor);
-  document.querySelector('#stage').append(label);
-  actor.option=new Option(actor.monster?'討伐 · '+name:name,actor.monster?actor.id:actor.id);
+  actor.group={visible:true,position:{x:actor.x,y:0,z:actor.z},rotation:{y:0}};
+  actor.option=new Option(actor.monster?'討伐 · '+actor.name:actor.name,actor.id);
   menu.add(actor.option);
-  people.push({actor,group,data,label,top:new THREE.Vector3(x,group.position.y+height*.012*scale+.28,z)});
+  meshes.push({userData:{actor}});
+  people.push({actor});
   return actor;
  }
  for(const actor of [...npcData.actors,...spawns])add(actor);
@@ -128,34 +94,13 @@ function createNPCs(){
   menu.selectedIndex=0;
  };
  function update(now){
-  camera.updateMatrixWorld();
-  for(const {actor,group,data,label,top} of people){
-   let clip=data,clock=now;
-   if(actor.monster){
-    const hp=health(wallet.state,actor,Date.now());
-    actor.option.disabled=!hp;
-    const age=now-actor.since;
-    group.visible=(!actor.questRegen||actor.regenOn)&&(!!hp||actor.motion==='die'&&age<1500);
-    if(!group.visible){label.hidden=true;continue;}
-    const action=!hp?'die':actor.motion==='hurt'&&age<250?'hurt':enemy===actor?'attack':'idle';
-    clip=data.actions[action];
-    clock=action==='idle'?now:action==='attack'?elapsed*1000:age;
-    label.textContent=actor.name+'  '+hp+'/'+(data.hp||beastOf(actor).hp);
-   }
-   const d=group.position.distanceTo(player.position);
-   const p=top.clone().project(camera);
-   label.hidden=!group.visible||actor.option.disabled||d>30||p.z<0||p.z>1||Math.abs(p.x)>.94||Math.abs(p.y)>.96;
-   if(!label.hidden){
-    label.style.left=(1+p.x)*50+'%';label.style.top=(1-p.y)*50+'%';
-   }
-   if(d>55)continue;
-   const f=actor.option.disabled?Math.min(clock*.001*clip.fps,clip.length-1):clock*.001*clip.fps%clip.length,i=Math.floor(f),t=f-i;
-   for(const mesh of group.children){
-    const g=mesh.geometry,attr=g.attributes.position,a=attr.array,n=a.length;
-    const frames=actor.monster?clip.frames[mesh.userData.index]:mesh.userData.frames,j=(i+1)%clip.length;
-    for(let k=0;k<n;k++)a[k]=frames[i*n+k]*(1-t)+frames[j*n+k]*t;
-    attr.needsUpdate=true;g.computeVertexNormals();g.computeBoundingSphere();
-   }
+  for(const {actor} of people){
+   if(actor.group){actor.group.position.x=actor.x;actor.group.position.z=actor.z;}
+   if(!actor.monster)continue;
+   const hp=health(wallet.state,actor,Date.now());
+   actor.option.disabled=!hp;
+   const age=now-(actor.since||0);
+   actor.group.visible=(!actor.questRegen||actor.regenOn)&&(!!hp||actor.motion==='die'&&age<1500);
   }
  }
  return {meshes,update,add};

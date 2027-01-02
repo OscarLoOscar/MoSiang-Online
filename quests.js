@@ -86,6 +86,7 @@
   }
   function ensureHunt(qid) {
     if (typeof spawns === 'undefined') return;
+    if (window.LZ_MAP && window.LZ_MAP !== 17) return;
     var kinds = huntKindsOf(qid);
     for (var i = 0; i < kinds.length; i++) {
       var kind = kinds[i];

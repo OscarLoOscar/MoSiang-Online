@@ -65,7 +65,7 @@
       '<div class="a2d-foot"><span id="a2dSilver">銀兩 0</span>　<span id="a2dSchool">劍術</span></div>' +
     '</div>' +
     '<div id="a2dRight" class="a2d-plate">' +
-      '<div class="a2d-mini-title a2d-titlebar">蘭州</div>' +
+      '<div class="a2d-mini-title a2d-titlebar" id="a2dMapName">蘭州</div>' +
       '<canvas id="a2dMini" width="160" height="96"></canvas>' +
       '<div class="a2d-row" id="a2dLoc">蘭州城內 · 0, 0</div>' +
       '<div class="a2d-row" id="a2dMobs">怪物 0/0</div>' +
@@ -121,7 +121,10 @@
       else qEl.textContent = '任務：未有進行中任務';
     }
     var loc = $('a2dLoc');
-    if (loc) loc.textContent = ((window.LZ_MAP && window.LZ_MAP !== 17) ? ('地圖 ' + window.LZ_MAP) : '蘭州城內') + ' · ' + Math.round(player.position.x) + ', ' + Math.round(player.position.z);
+    var mapName = (window.MoxiangWorld && MoxiangWorld.map(window.LZ_MAP || 17) && MoxiangWorld.map(window.LZ_MAP || 17).name) || '蘭州';
+    var mapTitle = $('a2dMapName');
+    if (mapTitle) mapTitle.textContent = mapName;
+    if (loc) loc.textContent = ((window.LZ_MAP && window.LZ_MAP !== 17) ? mapName : '蘭州城內') + ' · ' + Math.round(player.position.x) + ', ' + Math.round(player.position.z);
     var save = doc.querySelector('#a2dStatusline');
     var now = new Date();
     var hh = now.getHours(), mm = now.getMinutes();
@@ -211,7 +214,6 @@
       items.push({ g: '幣', nm: '商城', sub: '買賣', act: function () { if (window.MHud) MHud.openMall(); } });
       items.push({ g: '卷', nm: '任務', sub: '日誌', act: function () { if (window.MHud) MHud.openQuestLog(); } });
     } else {
-      items.push({ g: '3D', nm: '切換 3D', sub: '回 3D 模式', act: function () { if (window.M2D) M2D.setActive(false, true); } });
       items.push({ g: '⛶', nm: '全畫面', sub: 'Fullscreen', act: function () { var b = $('fullscreen'); if (b) b.click(); } });
       items.push({ g: '↺', nm: '回起點', sub: '重設位置', act: function () { var b = $('reset'); if (b) b.click(); toast('已回到起點'); } });
       items.push({ g: '⟳', nm: '自動練功', sub: autoHunt ? '開' : '關', act: function () { toggleAuto(); updateGrid(); } });
@@ -414,7 +416,6 @@
       setEl = doc.createElement('dialog'); setEl.id = 'a2dSettings'; setEl.className = 'mh-dialog';
       setEl.innerHTML = '<div class="mh-head"><h3>設定</h3><span></span><button type="button" data-close>關閉</button></div>' +
         '<div class="mh-body"><div class="a2d-set-grid">' +
-        '<button type="button" data-set="3d">切換 3D 模式</button>' +
         '<button type="button" data-set="dex">2D 圖鑑</button>' +
         '<button type="button" data-set="gallery">原畫集</button>' +
         '<button type="button" data-set="db">資料庫</button>' +
@@ -427,8 +428,7 @@
         var b = e.target.closest('[data-set]'); if (!b) return;
         var k = b.getAttribute('data-set');
         setEl.close();
-        if (k === '3d') { if (window.M2D) M2D.setActive(false, true); }
-        else if (k === 'dex') { if (window.M2D) M2D.openDex('monsters'); }
+        if (k === 'dex') { if (window.M2D) M2D.openDex('monsters'); }
         else if (k === 'gallery') window.open('art-gallery.html', '_blank');
         else if (k === 'db') { var mb = $('mxDataBtn'); if (mb) mb.click(); }
         else if (k === 'progress') location.href = 'progress.html';

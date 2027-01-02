@@ -1,30 +1,6 @@
 const wallet=inventory(catalog,()=>localStorage);
 const panel=document.querySelector('#shop'),bagButton=document.querySelector('#bag');
-const equipped=new Map();
-function updateSlot(slot,base){
- const id=wallet.state.gear[slot];
- let held=equipped.get(slot);
- if(held?.item===id)return;
- if(held){
-  originalMeshes.splice(originalMeshes.indexOf(held),1);
-  model.remove(held);held.geometry.dispose();
-  held.material[0].map.dispose();held.material[0].dispose();equipped.delete(slot);
- }
- if(base)model.getObjectByName(base).visible=!id;
- if(!id)return;
- const spec=catalog[id].mesh;if(!spec)return;
- const g=new THREE.BufferGeometry();
- for(const [name,data] of Object.entries(spec.frames))clips[name].parts[slot]=floats(data);
- const positions=clips['m001.anm'].parts[slot].slice(0,spec.uv.length*1.5);
- g.setAttribute('position',new THREE.BufferAttribute(positions,3));
- g.setAttribute('uv',new THREE.Float32BufferAttribute(spec.uv,2));
- g.setIndex(spec.ids);g.addGroup(0,spec.ids.length,0);
- const map=loader.load(spec.texture);map.flipY=false;map.colorSpace=THREE.SRGBColorSpace;
- map.wrapS=map.wrapT=THREE.RepeatWrapping;
- held=new THREE.Mesh(g,[new THREE.MeshLambertMaterial({map,side:THREE.DoubleSide,alphaTest:.35})]);
- held.item=id;held.name=slot;held.previous=positions.slice();held.castShadow=true;
- equipped.set(slot,held);model.add(held);originalMeshes.push(held);
-}
+function updateSlot(){}
 const labels={hp:'HP',mp:'MP',stamina:'體力',min:'最低攻擊',max:'最高攻擊',defense:'防禦',strength:'力量',agility:'敏捷',vitality:'體質'};
 function effect(item){
  if(item.restore){
@@ -95,7 +71,7 @@ function openShop(actor){
 }
 bagButton.onclick=()=>{cancelRoute();openShop();};
 panel.querySelector('header button').onclick=()=>panel.close();
-panel.onclose=()=>canvas.focus();
+panel.onclose=()=>{if(canvas&&canvas.focus)canvas.focus();};
 refresh();
 
 if(wallet.state.hp===0)showDeath();

@@ -310,3 +310,19 @@ assert.equal(exchange(next,mob,attr,31003),null);
  assert(fs.existsSync('maps/client/17.ttb'));
  assert(fs.existsSync('audio/bgm/bg_field.mp3'));
 }
+{
+ const html=fs.readFileSync('index.html','utf8');
+ assert(!html.includes('three.min.js'));
+ assert(!html.includes('fx3d.js'));
+ assert(!html.includes('character.js'));
+ assert(html.includes('class="mode-2d"'));
+ assert(html.includes('mode2d.js'));
+ assert(html.includes("raw.indexOf('?')"));
+ assert(html.indexOf('moxiang-world.js') < html.indexOf('npc.js'));
+}
+{
+ const combat=fs.readFileSync('combat.js','utf8');
+ assert(combat.includes('window.LZ_MAP!==17)spawns.length=0'));
+ const npc=fs.readFileSync('npc.js','utf8');
+ assert(npc.includes('MoxiangWorld.npcsInMap'));
+}

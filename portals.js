@@ -68,7 +68,7 @@
     }
     var x = portal && portal.toX != null ? portal.toX : 94;
     var z = portal && portal.toZ != null ? portal.toZ : 84;
-    location.href = 'index.html?v=lz6&map=' + mapId + '&x=' + x + '&z=' + z;
+    location.href = 'index.html?map=' + mapId + '&x=' + x + '&z=' + z;
     return true;
   }
   function near() {

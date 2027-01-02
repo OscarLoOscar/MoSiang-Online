@@ -432,22 +432,13 @@
     dexEl.querySelector('#m2dDexBody').innerHTML = '<div class="m2d-dex-grid">' + cards.join('') + '</div>';
   }
 
-  function setActive(on, persist) {
-    active = !!on;
-    doc.body.classList.toggle('mode-2d', active);
-    bar.hidden = !active;
-    var btn = doc.getElementById('modeToggle');
-    if (btn) { btn.textContent = active ? '切換 3D' : '切換 2D'; btn.setAttribute('aria-pressed', String(active)); btn.title = active ? '而家係 2D 模式，按一下返 3D' : '而家係 3D 模式，按一下轉 2D'; }
-    if (hint) {
-      if (active) {
-        hint.innerHTML = '<div><kbd>W A S D</kbd> / 方向鍵 / 左搖桿移動 <i></i><kbd>Shift</kbd> 快跑</div><div>左鍵點地面自動尋路（同一碰撞，唔穿牆）· 點人物對話 · 點怪物攻擊 · 滾輪縮放</div><span id="state">待機</span>';
-      } else {
-        hint.innerHTML = origHint;
-      }
-    }
+  function setActive() {
+    active = true;
+    doc.body.classList.add('mode-2d');
+    bar.hidden = false;
+    if (hint) hint.innerHTML = '<div><kbd>W A S D</kbd> / 方向鍵 / 左搖桿移動 <i></i><kbd>Shift</kbd> 快跑</div><div>左鍵點地面自動尋路（同一碰撞，唔穿牆）· 點人物對話 · 點怪物攻擊 · 滾輪縮放</div><span id="state">待機</span>';
     refreshBar();
-    if (active) { resize(); cancelAnimationFrame(raf); loop(); } else cancelAnimationFrame(raf);
-    if (persist) { try { localStorage.setItem('mh.viewMode', active ? '2d' : '3d'); } catch (e) {} }
+    resize(); cancelAnimationFrame(raf); loop();
   }
 
   function startRoute(wx, wz) {
@@ -488,15 +479,7 @@
   }, { passive: false });
   new ResizeObserver(function () { if (active) resize(); }).observe(stage);
 
-  var nav = doc.querySelector('header nav');
-  if (nav) {
-    var btn = doc.createElement('button'); btn.id = 'modeToggle'; btn.type = 'button'; btn.textContent = '切換 2D';
-    nav.insertBefore(btn, nav.firstChild);
-    btn.addEventListener('click', function () { setActive(!active, true); });
-  }
-  var saved = '3d';
-  try { saved = localStorage.getItem('mh.viewMode') || '3d'; } catch (e) {}
-  setActive(saved === '2d', false);
+  setActive(true, false);
 
   window.M2D = {
     isOn: function () { return active; },

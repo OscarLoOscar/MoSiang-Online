@@ -1,29 +1,152 @@
-# MoSiang Online
+# MoSiang
 
-Local Three.js viewer for map 17. Source only. Game assets and vendor runtime excluded. To run, supply the original offline prototype assets/ and vendor/ directories, mini.png, npc-data.js and world.js alongside index.html. build.py rebuilds world.js using a local Map.pak and ../moxiang-format-research/map-index.json with NumPy and Pillow.
+MoSiang 係一個本機離線玩嘅墨香遊戲。而家用 2D 地圖行蘭州，亦可以傳去長安、敦煌、玉門關、鳴沙山、塔爾寺。
 
-The build also requires ~/Downloads/客户端/resource/map/17.ttb. The 1024² little-endian uint16 grid begins at byte 8. We treat 1 as blocked and overlay steep STM triangles near ground level. Movement checks a 0.5-unit footprint in steps of at most 0.08 units, sliding along free axes. Run `node test.cjs` with a rebuilt world.js to check gate traversal and wall blocking.
+你唔使識寫程式。跟住下面做，就可以開嚟玩。
 
-All 137 GX_OBJECT placements are rendered as static meshes. Effect animation, original lighting, and exact material mapping remain incomplete.
+## 呢個 project 係咩
 
-Left-click the scene to walk. Shift speeds up travel. Direction keys, a new destination, reset or minimap teleport interrupt the current route. A* searches eight neighbours on a 0.5-unit grid in frame batches. Straight shortcuts check every crossed 0.1-unit mask cell with the same footprint as manual movement. Blocked or disconnected goals display 無法到達. Narrow openings can be missed by the search grid. Routes use walkability and distance without street labels or road weighting.
+呢度已經放齊玩遊戲要用嘅檔案：地圖、角色圖、怪物圖、NPC、音樂、任務資料。
 
-## Lanzhou NPCs
+你只要：
 
-Click a character, nameplate or entry in 尋找人物. The player follows A* until within 1.85 units with a clear approach. Move manually or press Escape to cancel. The dialogue shows the first two message entries from each NPC script. Quest logic is outside this demo.
+1. 下載呢個 folder
+2. 開一個本地網頁伺服器
+3. 用 Chrome 打開遊戲
 
-Run `python3 npc.py` with NumPy, SciPy and Pillow to rebuild npc-data.js. It reads npc.pak and character.pak from ~/Downloads/客户端/image/pak and existing text exports in ../moxiang-format-research/decoded-bin (resource/staticnpc.txt, resource/npclist.txt, resource/client/npcchxlist.txt, image/npc_msg.txt and image/interfacescript/npc_script.txt). Only source code is tracked. The 11 named characters use map 17 placements and the first CHX animation sampled every other frame. Flags, travel markers and portals are excluded. Run `node test.cjs` with both local data bundles.
+唔使連原版客戶端，亦唔使裝 Python 套件先玩到。
 
-## Shops and local inventory
+## 點樣開始
 
-Run python3 items.py from this directory before starting or testing. It uses the sibling moxiang-3d rig.py and source-samples, the existing character index and decoded itemlist, image_item_path and image_path tables, plus the local client's 2D sheets and character.pak. Generated items-data.js is local only.
+### 1. 準備
 
-NPCs 71–74 offer a curated starter selection, using itemlist columns 5 and 6 (zero-based) for purchase and resale. The offline starting balance is 50,000. Equipped items remain counted in the bag. Weapons use the original Bone_R attachment in the three movement clips. Clothes and shoes replace the base geometry with skinned MOD meshes. Headwear follows Bip01 Head. Accessories affect stats only.
+你需要：
 
-The browser stores silver, quantities and equipped IDs in localStorage under mosiang.lanzhou.inventory.v1 on each transaction. Keep the same browser profile and URL. File URL storage may vary by browser. Blocked storage disables transactions.
+- 一部 Mac 或 Windows 電腦
+- Google Chrome
+- 已經下載好嘅 `MoSiang` folder
 
-## Attributes and recovery
+### 2. 開伺服器
 
-The offline demo starts at HP 800/1200 and MP 300/600 so recovery is immediately testable. Legacy saves receive those current values when missing. Gear bonuses are computed from equipped IDs on load, never added to the stored base. Removing gear clamps current pools without granting healing on re-equip.
+打開 Terminal，入去 `MoSiang` folder，然後執行：
 
-Base stats and the field interpretation are prototype choices. Zero-based itemlist columns 9, 10, 12–15, 33–34 and 43 map to strength, agility, vitality, HP, MP, stamina, attack range and defense. This is a subset of item fields, not a verified combat formula. Recovery uses flat HP (50), rounded percentage of maximum HP (51), or flat MP (52). At full capacity the item stays in the bag. There is no combat or spell expenditure yet.
+```sh
+python3 -m http.server 8765
+```
+
+見到類似 `Serving HTTP on ... port 8765` 就得。呢個視窗唔好關。
+
+### 3. 打開遊戲
+
+用 Chrome 打開：
+
+[http://127.0.0.1:8765/index.html](http://127.0.0.1:8765/index.html)
+
+第一次載入會耐少少，因為地圖檔比較大。見到蘭州地圖、左上角有生命條，就係入到遊戲。
+
+## 點樣玩
+
+你而家係「無名少俠」，出生喺蘭州。
+
+### 移動
+
+- `W` `A` `S` `D` 或方向鍵：行路
+- `Shift`：跑
+- 滑鼠左鍵點地面：自動行過去
+- 滾輪：放大縮小地圖
+
+### 同人講嘢、買嘢
+
+- 行近 NPC，或者直接點佢
+- 商人可以買賣
+- 右下角「行囊」睇背包
+- 「商城」都可以買藥同裝備
+
+### 打怪
+
+- 蘭州城外有小呆呆、食人花、雙雙、大蝸牛、大呆呆
+- 點怪物就會行過去打
+- 右上角「鎖定」會捉最近嗰隻
+- 「自動練功」會自己搵怪打
+- 數字鍵 `1` 至 `5`：放目前流派技能
+
+### 任務
+
+- 右下角「任務」打開日誌
+- 第一個任務係「收集蘭州城外石珠」
+- 先去搵無情，再去搵老鐵匠，然後出城打怪
+
+### 去其他地圖
+
+地圖上有藍色傳送點。行近或者喺資料庫揀「傳送到此」。
+
+而家去得到：
+
+- 蘭州
+- 長安
+- 敦煌
+- 玉門關
+- 鳴沙山
+- 塔爾寺
+
+其他地圖未開放。傳送過去之後，可以用當地傳送點返蘭州。
+
+### 其他常用掣
+
+- `R`：打坐，回血回內力
+- 右下角「武功」：睇技能、轉流派
+- 右下角「設定」：圖鑑、回起點
+- 死咗就撳「回城復活」
+
+進度會自動存喺呢部電腦嘅瀏覽器。換瀏覽器或者清網站資料，進度會冇。
+
+## 地圖同資料
+
+| 地圖 | 編號 |
+|---|---|
+| 蘭州 | 17 |
+| 長安 | 12 |
+| 敦煌 | 18 |
+| 玉門關 | 19 |
+| 鳴沙山 | 20 |
+| 塔爾寺 | 40 |
+
+想直接入某張地圖，可以喺網址加 `map=`，例如：
+
+```
+http://127.0.0.1:8765/index.html?map=40
+```
+
+## 如果開唔到
+
+- 確認 Terminal 入面個伺服器仲開住
+- 確認網址係 `http://127.0.0.1:8765/index.html`
+- 用 Chrome，唔好用太舊嘅瀏覽器
+- 如果畫面空白，等幾秒再 refresh
+- 如果話 port 被佔用，將 `8765` 改做 `8766`，網址都跟住改
+
+## 而家未做完
+
+- 得 2D，冇 3D
+- 其他地圖可以行、可以傳送，但未有蘭州咁完整嘅任務同商店
+- 2D 背景暫時都係蘭州地圖圖
+- 組隊、擺攤、寵物未正式開放
+
+## 俾識改程式嘅人
+
+主要入口係 `index.html`。
+
+- `game.js`：移動、碰撞、鏡頭
+- `mode2d.js`：2D 畫面
+- `combat.js`：打怪
+- `npc.js`：NPC
+- `quests.js`：任務
+- `portals.js`：傳送
+- `world.js`：蘭州地圖同碰撞
+- `maps/*.js`：其他地圖
+
+測試：
+
+```sh
+node test.cjs
+```

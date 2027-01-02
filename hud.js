@@ -1,4 +1,4 @@
-/* 墨香風格 HUD：角色狀態、任務追蹤、商城／背包／任務日誌、技能輪盤。 */
+/* 墨香風格 HUD：角色狀態、任務追蹤、商城／揹包／任務日誌、技能輪盤。 */
 (function () {
   'use strict';
   var doc = document;
@@ -44,7 +44,7 @@
     '<div class="mh-quest"><div class="mh-qtabs"><button type="button" class="on" data-mhq="quest">任務</button><button type="button" data-mhq="team">組隊</button></div><div id="mhQuestBody"></div></div>' +
     '<div class="mh-side">' +
       '<button type="button" class="mh-ic mh-ic-mall" data-mh="mall" title="商城：買入／賣出物品"><span>商</span><small>商城</small></button>' +
-      '<button type="button" class="mh-ic" data-mh="bag" title="背包：睇自己擁有嘅物品"><span>包</span><small>背包</small></button>' +
+      '<button type="button" class="mh-ic" data-mh="bag" title="揹包：睇自己擁有嘅物品"><span>包</span><small>揹包</small></button>' +
       '<button type="button" class="mh-ic" data-mh="quest" title="任務日誌"><span>務</span><small>任務</small></button>' +
       '<button type="button" class="mh-ic" data-mh="skills" title="武功招式一覽（6 流派）"><span>武</span><small>武功</small></button>' +
       '<button type="button" class="mh-ic" data-mh="world" title="世界地圖／傳送點"><span>圖</span><small>世界</small></button>' +
@@ -53,9 +53,9 @@
     '</div>' +
     '<div class="mh-skills">' +
       '<button type="button" class="mh-sk mh-sk-main" data-mh="attack" title="攻擊：左鍵點擊怪物"><b>攻</b><small>左鍵點怪</small></button>' +
-      '<button type="button" class="mh-sk" data-mh="potion" title="服用背包中嘅回復藥"><b>藥</b><small id="mhPotionCount">×0</small></button>' +
-      '<button type="button" class="mh-sk" data-mh="skills" title="武功招式"><b>技</b><small>武功</small></button>' +
-      '<button type="button" class="mh-sk" data-mh="bag" title="背包"><b>包</b><small>背包</small></button>' +
+      '<button type="button" class="mh-sk" data-mh="potion" title="服用揹包中嘅回復藥"><b>藥</b><small id="mhPotionCount">×0</small></button>' +
+      '<button type="button" class="mh-sk" data-mh="cast" title="施放快捷欄第 1 招"><b>技</b><small>施放</small></button>' +
+      '<button type="button" class="mh-sk" data-mh="bag" title="揹包"><b>包</b><small>揹包</small></button>' +
     '</div>';
   stage.appendChild(hud);
 
@@ -93,7 +93,10 @@
   function renderQuestTracker() {
     var body = $('mhQuestBody');
     if (questTab === 'team') {
-      body.innerHTML = '<div class="mh-qname">組隊</div>離線示範未開放組隊。<br>可以同NPC對話（點角色或左上「人物與討伐」）。';
+      var party = window.MSys && MSys.party ? MSys.party() : { members: [] };
+      body.innerHTML = party.members && party.members.length
+        ? '<div class="mh-qname">組隊 · ' + esc(party.name || '隊伍') + '</div>' + party.members.map(function (m) { return '<div class="mh-qsub">· ' + esc(m) + '</div>'; }).join('') + '<button type="button" class="mh-qmore" data-party="make">重整隊伍</button>'
+        : '<div class="mh-qname">組隊</div>未組隊。<br><button type="button" class="mh-qmore" data-party="make">建立隊伍</button>';
       return;
     }
     if (!Q) { body.innerHTML = '<div class="mh-qname">任務</div>未載入任務資料。'; return; }
@@ -135,6 +138,7 @@
   hud.querySelector('.mh-quest').addEventListener('click', function (e) {
     var s = e.target.closest('[data-sub]');
     if (s) { trackedSub = Number(s.getAttribute('data-sub')); renderQuestTracker(); return; }
+    if (e.target.closest('[data-party]') && window.MSys) { MSys.makeParty(); renderQuestTracker(); return; }
     var m = e.target.closest('[data-mh]'); if (m) handleAction(m.getAttribute('data-mh'));
   });
 
@@ -196,23 +200,23 @@
     var o = statsOf(), s = o.s, st = o.st;
     return '<div class="mh-stats">HP ' + s.hp + ' / ' + st.hp + '　MP ' + s.mp + ' / ' + st.mp +
       '　攻擊 ' + st.min + '–' + st.max + '　防禦 ' + st.defense + '　力量 ' + st.strength + '　敏捷 ' + st.agility + '　體質 ' + st.vitality + '　體力 ' + st.stamina +
-      '<br>EXP ' + (s.xp || 0) + ' · 戰鬥力 ' + powerOf(st) + ' · 怪物掉落：肉包(8000)／蘭花(8007)</div>';
+      '<br>EXP ' + (s.xp || 0) + ' · 戰鬥力 ' + powerOf(st) + ' · 怪物掉落跟 monsterlist</div>';
   }
 
-  // ---------- 背包 ----------
+  // ---------- 揹包 ----------
   function openBag() {
     if (typeof cancelRoute === 'function') cancelRoute();
-    var d = makeDialog('bag', '背包');
+    var d = makeDialog('bag', '揹包');
     function render() {
-      fillHead(d, '背包 · 自己擁有嘅物品', '');
+      fillHead(d, '揹包 · 自己擁有嘅物品', '');
       var s = wallet.state, body = d.querySelector('.mh-body');
       var gearList = Object.keys(s.gear).map(function (slot) { var it = catalog[s.gear[slot]]; return slot + '：' + (it ? it.name : s.gear[slot]); });
       var ids = Object.keys(s.bag).filter(function (id) { return s.bag[id] > 0; });
       var html = statsBar();
       html += '<div class="mh-sec">裝備中</div>' + (gearList.length ? '<div class="mh-meta" style="font-size:12px;color:#cfc8b2">' + esc(gearList.join('　·　')) + '</div>' : '<div class="mh-empty" style="padding:8px">未裝備任何物品</div>');
-      html += '<div class="mh-sec">背包物品（' + ids.length + ' 種）</div>';
+      html += '<div class="mh-sec">揹包物品（' + ids.length + ' 種）</div>';
       if (!ids.length) {
-        html += '<div class="mh-empty">背包暫時係空嘅。<br>按「商城」用銀兩買嘢（例如許善人：肉包 25 兩、金創藥 1,500 兩；老鐵匠：桃木 680 兩）。<br><button type="button" data-open-mall>開啟商城</button></div>';
+        html += '<div class="mh-empty">揹包暫時係空嘅。<br>按「商城」用銀兩買嘢（例如許善人：肉包 25 兩、金創藥 1,500 兩；老鐵匠：桃木 680 兩）。<br><button type="button" data-open-mall>開啟商城</button></div>';
       } else {
         // 依類型排序：裝備 → 藥品
         ids.sort(function (a, b) { return (catalog[a].slot ? 0 : 1) - (catalog[b].slot ? 0 : 1) || Number(a) - Number(b); });
@@ -257,9 +261,13 @@
       var html = statsBar();
       html += '<div class="mh-tabs">' +
         '<button type="button" data-mtab="buy" class="' + (mallTab === 'buy' ? 'on' : '') + '">買入（4 間店）</button>' +
-        '<button type="button" data-mtab="sell" class="' + (mallTab === 'sell' ? 'on' : '') + '">賣出（自己背包）</button>' +
-        '<button type="button" data-open-bag>打開完整背包</button></div>';
-      if (mallTab === 'buy') {
+        '<button type="button" data-mtab="cash" class="' + (mallTab === 'cash' ? 'on' : '') + '">商城價目</button>' +
+        '<button type="button" data-mtab="sell" class="' + (mallTab === 'sell' ? 'on' : '') + '">賣出（自己揹包）</button>' +
+        '<button type="button" data-open-bag>打開完整揹包</button></div>';
+      if (mallTab === 'cash') {
+        html += '<div class="mh-sec">shopitemprice.txt 商城貨</div><div class="mh-items">' +
+          (window.MALL_ITEMS || []).map(function (it) { return itemRow(it.id, { buy: true, showStock: true }); }).join('') + '</div>';
+      } else if (mallTab === 'buy') {
         html += '<div class="mh-tabs">' + MERCHANTS.map(function (m) {
           return '<button type="button" data-merch="' + m.id + '" class="' + (mallMerchant === m.id ? 'on' : '') + '">' + esc(m.short) + ' · ' + esc(m.kind) + '</button>';
         }).join('') + '</div>';
@@ -271,9 +279,9 @@
         html += '<div class="mh-items">' + rows + '</div>';
       } else {
         var ids = Object.keys(s.bag).filter(function (id) { return s.bag[id] > 0; });
-        html += '<div class="mh-sec">自己背包 — 按「出售」賣返銀兩（售價＝原價約 5%）</div>';
+        html += '<div class="mh-sec">自己揹包 — 按「出售」賣返銀兩（售價＝原價約 5%）</div>';
         html += ids.length ? '<div class="mh-items">' + ids.map(function (id) { return itemRow(id, { bag: true, sell: true }); }).join('') + '</div>'
-          : '<div class="mh-empty">背包冇嘢可以賣。先去「買入」買啲嘢，或者打東門外怪物執肉包／蘭花。</div>';
+          : '<div class="mh-empty">揹包冇嘢可以賣。先去「買入」買啲嘢，或者打東門外怪物執肉包／蘭花。</div>';
       }
       body.innerHTML = html;
     }
@@ -295,6 +303,11 @@
       var b = e.target.closest('[data-op]'); if (!b) return;
       var op = b.getAttribute('data-op'), itemId = Number(b.getAttribute('data-id'));
       if (op === 'buy') {
+        if (catalog[itemId] && catalog[itemId].mall) {
+          var mallErr = window.MSys && MSys.buyMall ? MSys.buyMall(itemId) : '商城未載入';
+          if (mallErr) { toast(mallErr); return; }
+          toast(catalog[itemId].name + ' · 買入成功 · 已存檔'); render(); return;
+        }
         var needMerchant = catalog[itemId] && catalog[itemId].merchant;
         if (!nearMerchant(needMerchant)) { var mm = merchantOf(needMerchant); toast('要先行近「' + (mm ? mm.short : '商人') + '」先可以買 — 按上面「前往」自動行近'); return; }
       } else if (op === 'sell') {
@@ -329,7 +342,7 @@
       var body = d.querySelector('.mh-body');
       if (!Q) { body.innerHTML = '<div class="mh-empty">未載入 moxiang-quests.js</div>'; return; }
       var c = cardsHtml(q);
-      body.innerHTML = '<input class="mh-search" placeholder="輸入任務 ID 或關鍵字（例：1、石珠、兰州、老铁匠）" value="' + esc(q || '') + '">' +
+      body.innerHTML = '<input class="mh-search" placeholder="輸入任務 ID 或關鍵字（例：1、石珠、蘭州、老鐵匠）" value="' + esc(q || '') + '">' +
         '<div class="mh-meta" style="font-size:12px;color:#a9b8ab;margin-bottom:8px">' + (q ? '搵到 ' + c.list.length + ' 個任務' : '顯示前 12 個（共 ' + Q.all().length + ' 個任務、1,460 個子任務）') + '</div>' +
         '<div class="mh-quest-list">' + c.html + '</div>';
     }
@@ -367,7 +380,7 @@
   function usePotion() {
     var s = wallet.state, st = wallet.stats(s.gear);
     var candidates = Object.keys(s.bag).filter(function (id) { return s.bag[id] > 0 && catalog[id] && catalog[id].restore; });
-    if (!candidates.length) { toast('背包冇藥品 — 去「商城」→許善人買金創藥／肉包'); return; }
+    if (!candidates.length) { toast('揹包冇藥品 — 去「商城」→許善人買金創藥／肉包'); return; }
     candidates.sort(function (a, b) { return Number(a) - Number(b); });
     var pick = candidates[0];
     for (var i = 0; i < candidates.length; i++) {
@@ -389,6 +402,7 @@
     else if (a === 'bag') openBag();
     else if (a === 'quest') openQuestLog();
     else if (a === 'skills') { if (window.MSkills && MSkills.openShowcase) MSkills.openShowcase(MSkills.activeSchool()); else openIntegrationTab('skills'); }
+    else if (a === 'cast') { if (window.MSkills && MSkills.castHotbar) MSkills.castHotbar(1); else toast('技能未載入'); }
     else if (a === 'world') openIntegrationTab('world');
     else if (a === 'potion') usePotion();
     else if (a === 'attack') { toast('左鍵點擊東門外怪物（或左上「人物與討伐」揀討伐）就會自動追擊攻擊'); if (typeof canvas !== 'undefined' && canvas.focus) canvas.focus(); }
@@ -399,7 +413,7 @@
     e.preventDefault(); handleAction(b.getAttribute('data-mh'));
   });
 
-  // 快捷鍵：B 背包、M 商城、J 任務（輸入框聚焦時唔觸發）
+  // 快捷鍵：B 揹包、M 商城、J 任務（輸入框聚焦時唔觸發）
   window.addEventListener('keydown', function (e) {
     if (e.target instanceof Element && e.target.matches('input,textarea,select')) return;
     if (doc.querySelector('dialog[open]') || doc.querySelector('#mxOv.mx-on')) return;

@@ -3,7 +3,7 @@
 本 chat 解碼資料（base）＋ MoSiang-Online repo（3D 蘭州玩法層）合併而成嘅可跑版本。
 
 ## 點開
-- **`progress.html`** ← 合併進度檢查儀表板（即時載入資料做 10 項自我檢查、列出已接入位置同未完成缺口）
+- **`progress.html`** ← 合併進度檢查儀錶板（即時載入資料做 10 項自我檢查、列出已接入位置同未完成缺口）
 - `index.html` — 原 MoSiang-Online 3D 蘭州 app；header nav 多咗「**資料庫**」（世界／任務／物品／武功／特效／貼圖 overlay）同「**進度檢查**」
 - `textures.html` — 7,378 張 PAK 貼圖 PNG 瀏覽（可按 PAK 篩選、搜尋、放大）
 - `demo.html` — 原 web-bundle 完整資料瀏覽器（物品／武功／世界／特效／任務）
@@ -46,7 +46,7 @@
 - `build.py`／`npc.py`／`items.py`／`monsters.py` 嘅相對路徑假設本資料夾放喺 `moxiang-format-research` 隔籬（而家位置正確）。
 
 ## 2D / 3D 模式
-- `mode2d.js` + `mode2d.css`：header「切換 2D／3D」掣。2D 用 Canvas 2D 畫 mini.png 蘭州俯視地圖、玩家頭像、NPC（金點＋名，商人有「商」）、怪物（紅點＋HP 條）；點地＝routeTo A* 尋路、點 NPC＝對話、點怪＝攻擊，WASD／搖桿用同一 walls.move 碰撞，**唔會穿牆**。同 3D 共用 wallet、任務、HUD、商城／背包。
+- `mode2d.js` + `mode2d.css`：header「切換 2D／3D」掣。2D 用 Canvas 2D 畫 mini.png 蘭州俯視地圖、玩家頭像、NPC（金點＋名，商人有「商」）、怪物（紅點＋HP 條）；點地＝routeTo A* 尋路、點 NPC＝對話、點怪＝攻擊，WASD／搖桿用同一 walls.move 碰撞，**唔會穿牆**。同 3D 共用 wallet、任務、HUD、商城／揹包。
 
 ## 技能施放／武功展示
 - `skills.js` + `skills.css`：底部技能快捷欄（目前流派 5 招，快捷鍵 1–5，顯示內力／冷卻）；「武功展示」dialog 可切換 6 流派、睇 30 門（基礎＋真共 60 招）原版名稱／說明／`.beff`／威力／冷卻／熟練層數，逐招「施放」。3D、2D 共用 DOM FX（招式名、斬擊／衝擊／投射、傷害數字）、扣內力、怪物扣血／擊殺／掉寶（8000 肉包／8007 蘭花）＋經驗＋銀兩；熟練每 5 次升 1 層（最多 12 層，每層威力 +4%）。

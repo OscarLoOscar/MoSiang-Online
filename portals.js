@@ -7,8 +7,8 @@
   var doc = document;
   if (!window.MoxiangWorld || typeof player === 'undefined') return;
   var W = window.MoxiangWorld;
-  var list = W.portalsFrom(17).map(function (p) {
-    return { id: p.id, to: p.to_map, toId: p.to_map_id, x: p.from_xy[0] * 0.012, z: p.from_xy[1] * 0.012, sx: p.from_xy[0], sz: p.from_xy[1] };
+  var list = W.portalsFrom(Number(window.LZ_MAP || 17)).map(function (p) {
+    return { id: p.id, to: p.to_map, toId: p.to_map_id, x: p.from_xy[0] * 0.012, z: p.from_xy[1] * 0.012, sx: p.from_xy[0], sz: p.from_xy[1], toX: p.to_xy[0] * 0.012, toZ: p.to_xy[1] * 0.012 };
   });
   // 若座標落在牆內，搵最近可行格
   if (typeof walls !== 'undefined') {
@@ -53,7 +53,22 @@
     try { cancelRoute(); } catch (e) {}
     player.position.x = p.x; player.position.z = p.z; player.position.y = (typeof elevation === 'function' ? elevation(p.x, p.z) : 0);
     toast('已傳送到傳送點 #' + p.id + ' → ' + p.to + '（地圖 #' + p.toId + '）');
-    log('傳送點 #' + p.id + '：目的地 ' + p.to + '（地圖 #' + p.toId + '）— 離線版本只載入咗蘭州 map 17');
+    try { if (window.MQuests && MQuests.onMapChange) MQuests.onMapChange(p.toId); } catch (e) {}
+    loadMap(p.toId, p);
+    return true;
+  }
+  function loadMap(mapId, portal) {
+    mapId = Number(mapId);
+    var here = Number(window.LZ_MAP || 17);
+    if (mapId === here) return false;
+    var baked = (window.LZ_MAPS || [17]).indexOf(mapId) !== -1;
+    if (!baked) {
+      log('傳送點目的地 ' + (portal && portal.to || '') + '（地圖 #' + mapId + '）未烘 3D');
+      return false;
+    }
+    var x = portal && portal.toX != null ? portal.toX : 94;
+    var z = portal && portal.toZ != null ? portal.toZ : 84;
+    location.href = 'index.html?map=' + mapId + '&x=' + x + '&z=' + z;
     return true;
   }
   function near() {
@@ -63,7 +78,7 @@
     }
     return null;
   }
-  window.MPortals = { list: list, travel: travel, near: near };
+  window.MPortals = { list: list, travel: travel, near: near, loadMap: loadMap };
 
   // overlay「世界」頁嘅「傳送到此」掣
   doc.addEventListener('click', function (e) {
@@ -76,7 +91,7 @@
   setInterval(function () {
     try {
       var p = near();
-      if (p && p !== lastNear) toast('傳送點 #' + p.id + ' → ' + p.to + '（地圖 #' + p.toId + '，3D 未載入；可按『世界』→ 傳送到此）');
+      if (p && p !== lastNear) toast('傳送點 #' + p.id + ' → ' + p.to + '（地圖 #' + p.toId + ((window.LZ_MAPS||[]).indexOf(p.toId)!==-1?'，可傳送到此':'，3D 未烘') + '）');
       lastNear = p;
     } catch (e) {}
   }, 350);

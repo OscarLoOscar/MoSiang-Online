@@ -76,7 +76,7 @@
  #stage .pad>button,#stage .pad>div button{width:36px;height:36px}
 }
 
-/* ---- 對話框（背包／商城／任務日誌） ---- */
+/* ---- 對話框（揹包／商城／任務日誌） ---- */
 .mh-dialog{color:#f1e7d6;background:linear-gradient(#182a25,#12201d);border:1px solid #b99d63;border-radius:10px;padding:0;width:min(820px,96vw);max-height:88vh;box-shadow:0 18px 70px #000a;font-family:"PingFang TC","Microsoft JhengHei",sans-serif}
 .mh-dialog::backdrop{background:#06100e99;backdrop-filter:blur(2px)}
 .mh-dialog .mh-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #b99d6344;background:#0f1c19b0}

@@ -68,7 +68,7 @@ for k, v in out.items():
                 bad.append((pno, l['label'][:18], l['t'], l['p']))
     if bad:
         print('NPC', k, 'links with missing target pages:', len(bad), bad[:6])
-# show sample page 1 links for kind 8 (无情)
+# show sample page 1 links for kind 8 (無情)
 print('kind8 p1:', json.dumps(out.get('8', {}).get('pages', {}).get('1'), ensure_ascii=False)[:500])
 
 (ROOT / 'npc-dialogue.js').write_text('window.NPC_DIALOGUE=' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n', encoding='utf-8')

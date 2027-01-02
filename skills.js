@@ -34,12 +34,18 @@
   var SKILL_CLIPS = {
     sword: ['m_gum_01.anm', 'm_gum_02.anm', 'm_gum_03.anm', 'm_gum_04.anm', 'm_gum_04.anm'],
     fist: ['m_kwon_01.anm', 'm_kwon_02.anm', 'm_kwon_03.anm', 'm_kwon_04.anm', 'm_kwon_04.anm'],
-    saber: ['m_gum_01.anm', 'm_gum_02.anm', 'm_gum_03.anm', 'm_gum_04.anm', 'm_gum_04.anm'],
-    spear: ['m_gum_01.anm', 'm_gum_02.anm', 'm_gum_03.anm', 'm_gum_04.anm', 'm_gum_04.anm'],
-    bow: ['m_gum_01.anm', 'm_gum_02.anm', 'm_gum_03.anm', 'm_gum_04.anm', 'm_gum_04.anm'],
-    dart: ['m_kwon_01.anm', 'm_kwon_02.anm', 'm_kwon_03.anm', 'm_kwon_04.anm', 'm_kwon_04.anm']
+    saber: ['m_do_01.anm', 'm_do_02.anm', 'm_do_03.anm', 'm_do_04.anm', 'm_do_04.anm'],
+    spear: ['m_chang_01.anm', 'm_chang_02.anm', 'm_chang_03.anm', 'm_chang_04.anm', 'm_chang_04.anm'],
+    bow: ['m_gung_01.anm', 'm_gung_02.anm', 'm_gung_03.anm', 'm_gung_04.anm', 'm_gung_04.anm'],
+    dart: ['m_amki_01.anm', 'm_amki_02.anm', 'm_amki_03.anm', 'm_amki_04.anm', 'm_amki_04.anm']
   };
-  function clipOf(def) { var list = SKILL_CLIPS[def.school] || SKILL_CLIPS.sword; return list[Math.min(def.branch || 0, list.length - 1)]; }
+  function clipOf(def) {
+    var list = SKILL_CLIPS[def.school] || SKILL_CLIPS.sword;
+    var name = list[Math.min(def.branch || 0, list.length - 1)];
+    if (typeof clips !== 'undefined' && clips[name]) return name;
+    var fallback = SKILL_CLIPS.sword[Math.min(def.branch || 0, 4)];
+    return (typeof clips !== 'undefined' && clips[fallback]) ? fallback : name;
+  }
   function weaponSchool() {
     var s = wallet.state, wid = s.gear && s.gear['武器'];
     var it = wid != null && M.item(Number(wid));
@@ -206,7 +212,7 @@
     next.mp = Math.max(0, s.mp - cost);
     var result = null;
     if (mob) {
-      var spec = beasts[mob.kind];
+      var spec = typeof beastOf === 'function' ? beastOf(mob) : beasts[mob.kind];
       var hp = health(next, mob, Date.now());
       var base = (st.min + st.max) / 2 + st.strength * 1.2;
       var dmg = Math.max(1, Math.round(base * power));
@@ -216,11 +222,12 @@
         result = { mob: mob, dmg: dmg, hp: nhp, killed: false };
       } else {
         next.encounters[mob.id] = { hp: 0, until: Date.now() + 30000 };
-        var loot = Math.random() < .5 ? 8000 : 8007;
-        next.bag[loot] = (next.bag[loot] || 0) + 1;
+        var loot = typeof rollLoot === 'function' ? rollLoot(mob) : 0;
+        if (loot) next.bag[loot] = (next.bag[loot] || 0) + 1;
+        var coins = typeof rollCoins === 'function' ? rollCoins(mob) : spec.coins;
         next.xp = (next.xp || 0) + spec.xp;
-        next.silver += spec.coins;
-        result = { mob: mob, dmg: dmg, hp: 0, killed: true, loot: loot, xp: spec.xp, coins: spec.coins };
+        next.silver += coins;
+        result = { mob: mob, dmg: dmg, hp: 0, killed: true, loot: loot, xp: spec.xp, coins: coins };
       }
     }
     var err = wallet.commit(next);
@@ -281,14 +288,22 @@
       });
     } catch (e) {}
   }
+  function trainFee(id) {
+    var layer = layerOf(id);
+    var row = window.SURYUN && SURYUN[id];
+    if (!row || !row.stages || !row.stages.length) return 100;
+    if (layer < 7) return row.stages[0].money;
+    if (layer < 12) return row.stages[1].money;
+    return row.stages[2].money;
+  }
   function train(id) {
     id = Number(id);
     var def = defOf(id); if (!def) return false;
     if (def.isTrue) { toast('真技唔可以修練，要將基礎招式練到 12 層領悟'); return false; }
     var s = wallet.state;
     if (layerOf(id) >= 12) { toast('「' + def.name + '」已 12 層滿層'); return false; }
-    var fee = 100;
-    if (s.silver < fee) { toast('銀兩不足（演武場修練一次需要 100 兩）'); return false; }
+    var fee = trainFee(id);
+    if (s.silver < fee) { toast('銀兩不足（演武場修練一次需要 ' + fee + ' 兩）'); return false; }
     var next = structuredClone(s);
     next.silver -= fee;
     var err = wallet.commit(next); if (err) { toast(err); return false; }
@@ -373,6 +388,20 @@
     html += '<div class="mh-skill-schools">' + ORDER.map(function (k) {
       return '<button type="button" data-school="' + k + '" class="' + (k === showcaseSchool ? 'on' : '') + (k === eq ? ' equipped' : '') + '">' + SCHOOLS[k].name + '</button>';
     }).join('') + '</div>';
+    var sw = window.SCHOOL_WEAPONS && window.SCHOOL_WEAPONS[showcaseSchool];
+    if (sw) {
+      html += '<div class="mh-school-weapons"><div class="mh-sec">' + esc(sc.name) + ' 武器（itemlist 原版圖示／名稱）</div><div class="mh-sw-list">' +
+        (sw.weapons || []).map(function (w) {
+          return '<div class="mh-sw-item">' + (w.icon ? '<img src="' + w.icon + '" alt="">' : '') +
+            '<div><b>' + esc(w.name) + '</b> <span class="mh-sk-meta">#' + w.id +
+            (w.mod ? ' · 有 3D 武器模型' : '') + ((w.fxAssets && w.fxAssets.length) || (w.charFxAssets && w.charFxAssets.length) ? ' · 有武器特效資產' : '') + '</span>' +
+            (w.desc ? '<div class="mh-sw-desc">' + esc(w.desc) + '</div>' : '') + '</div></div>';
+        }).join('') + '</div>' +
+        (sw.hasFx ? '<div class="mh-sk-meta">武器特效：effect.pak m_' + esc(sw.alias) + '+10 / w_' + esc(sw.alias) + '+10（mod/chx/anm 存在）' +
+          ((sw.weapons && sw.weapons[0] && sw.weapons[0].charFxAssets && sw.weapons[0].charFxAssets.length) ? '；character.pak w_weapon_0x_' + esc(sw.alias) + ' 系列' : '') +
+          '；角色骨架動作：' + (showcaseSchool === 'sword' ? 'M_gum_01–04' : showcaseSchool === 'fist' ? 'M_kwon_01–04' : '暫時借用劍／拳 clips') + '</div>' : '') +
+        '</div>';
+    }
     html += '<div class="mh-sec">' + sc.name + ' — 5 門武功（基礎＋真）</div>';
     (schoolBranches[showcaseSchool] || []).forEach(function (br, i) {
       function card(def) {
@@ -391,7 +420,7 @@
           (locked
             ? '<button type="button" disabled>未領悟</button><span class="mh-sk-layer" style="color:#d9a0a0">要將「' + esc(defOf(def.baseId) ? defOf(def.baseId).name : '') + '」練到 12 層（而家 ' + layerOf(def.baseId) + ' 層）</span>'
             : '<button type="button" data-cast="' + def.id + '">施放</button><span class="mh-sk-layer">' + (def.isTrue ? '已領悟真技' : '第 ' + layer + ' 層' + (layer < 12 ? '（熟練 ' + (xp % 5) + '/5）' : '（滿層）')) + '</span>') +
-          (!def.isTrue && layer < 12 ? '<button type="button" data-train="' + def.id + '" title="演武場修練：100 兩 +1 層">演武場修練 100兩</button>' : '') +
+          (!def.isTrue && layer < 12 ? '<button type="button" data-train="' + def.id + '" title="演武場修練：' + trainFee(def.id) + ' 兩 +1 層">演武場修練 ' + trainFee(def.id) + '兩</button>' : '') +
           '</div></div>';
       }
       html += '<div class="mh-skill-branch"><h4>第 ' + (i + 1) + ' 招 · <b>' + esc(br.base.name) + '</b> <span style="color:#a9b8ab">（韓文原名：' + esc(br.kr) + '；快捷鍵 ' + (i + 1) + '）</span></h4>' +
@@ -403,10 +432,20 @@
   window.MSkills = {
     cast: cast,
     train: train,
+    trainFee: trainFee,
     openShowcase: openShowcase,
     setSchool: setSchool,
     activeSchool: function () { return activeSchool; },
     weaponSchool: weaponSchool,
+    attackClip: function () {
+      var map = { sword: 'm_gum_02.anm', fist: 'm_kwon_02.anm', saber: 'm_do_02.anm', spear: 'm_chang_02.anm', bow: 'm_gung_02.anm', dart: 'm_amki_02.anm' };
+      var name = map[weaponSchool()] || 'm_gum_02.anm';
+      return (typeof clips !== 'undefined' && clips[name]) ? name : 'm_gum_02.anm';
+    },
+    castHotbar: function (n) {
+      var br = schoolBranches[activeSchool] && schoolBranches[activeSchool][Math.max(0, (n || 1) - 1)];
+      return br ? cast(br.baseId) : false;
+    },
     defOf: defOf,
     pickTarget: pickTarget,
     schoolBranches: schoolBranches,

@@ -1,0 +1,1689 @@
+{
+ "project": "墨影江湖 / 墨香頁遊 — 2D-mode entity art in gpt_2D_picture style",
+ "generated_on": "2027-01-01",
+ "source_style_reference_dir": "/Users/oscarlo/Documents/Codex/2026-12-31/new-chat/outputs/gpt_2D_picture",
+ "source_game_site": "https://moying-jianghu-alpha.validcarrot128.chatgpt.site/",
+ "style_references": {
+  "characters_monsters_npcs": "13_藍衣武俠少俠九格圖.png (old-school pre-rendered 2.5D Chinese wuxia RPG character sprite art)",
+  "backgrounds": "10_蘭州古風建築四格圖集.png (richly painted old-school 2.5D Chinese MMORPG architecture/environment art)"
+ },
+ "generator": {
+  "tool": "Codex CLI built-in image_gen (gpt-6.3-astra) with reference image attached via -i",
+  "sprite_output": "RGBA PNG with true alpha transparency, single subject, transparent background",
+  "background_output": "RGB PNG, fully opaque wide landscape (1672x941)",
+  "note": "Local SDXL drafts in the earlier parchment-illustration style were rejected by the user and removed from gpt_2D_picture."
+ },
+ "counts": {
+  "characters": {
+   "completed": 3,
+   "expected": 3
+  },
+  "monsters": {
+   "completed": 44,
+   "expected": 44
+  },
+  "npcs": {
+   "completed": 22,
+   "expected": 22
+  },
+  "backgrounds": {
+   "completed": 3,
+   "expected": 13
+  },
+  "total_completed": 72,
+  "total_expected": 82
+ },
+ "pending": [
+  "backgrounds/03_月牙泉.png",
+  "backgrounds/05_華清池.png",
+  "backgrounds/06_北京.png",
+  "backgrounds/07_洛陽.png",
+  "backgrounds/08_開封.png",
+  "backgrounds/09_鄭州.png",
+  "backgrounds/10_長安.png",
+  "backgrounds/11_龍門石窟.png",
+  "backgrounds/12_敦煌.png",
+  "backgrounds/13_玉門關.png"
+ ],
+ "items": [
+  {
+   "category": "characters",
+   "id": "char_01",
+   "name": "無名少俠",
+   "variant": "預設造型・藍衣",
+   "filename": "01_無名少俠_預設藍衣造型.png",
+   "path": "characters/01_無名少俠_預設藍衣造型.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 886165,
+   "sha256": "9f93b66a671325e125cbff7f64d227838c4d2a5bbf6187c39b248c407ecd44a8",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.7566,
+   "status": "complete"
+  },
+  {
+   "category": "characters",
+   "id": "char_02",
+   "name": "無名少俠",
+   "variant": "玄墨舊裝（經典造型）",
+   "filename": "02_無名少俠_玄墨舊裝.png",
+   "path": "characters/02_無名少俠_玄墨舊裝.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 857633,
+   "sha256": "f8365548bfc6dcb423bb152a2a219dd6a167f2276ea8cc3836c7df01d9465a9f",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.7781,
+   "status": "complete"
+  },
+  {
+   "category": "characters",
+   "id": "char_03",
+   "name": "無名少俠",
+   "variant": "琥珀染衣造型",
+   "filename": "03_無名少俠_琥珀染衣.png",
+   "path": "characters/03_無名少俠_琥珀染衣.png",
+   "size": [
+    1086,
+    1448
+   ],
+   "mode": "RGBA",
+   "bytes": 1100251,
+   "sha256": "5af0880fd618f53be8857d0837c5e1b8c5e83fa5586675d47a03db4da12884d8",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.7131,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_01",
+   "name": "小呆呆",
+   "region": "蘭州",
+   "level": 1,
+   "filename": "01_小呆呆.png",
+   "path": "monsters/01_小呆呆.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 543861,
+   "sha256": "7558979e71e899ebb2d40c067d693e054b074ef542ee5e63021cdc100b8f9c38",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.8585,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_02",
+   "name": "食人花",
+   "region": "蘭州",
+   "level": 2,
+   "filename": "02_食人花.png",
+   "path": "monsters/02_食人花.png",
+   "size": [
+    1312,
+    1199
+   ],
+   "mode": "RGBA",
+   "bytes": 1254989,
+   "sha256": "96d0f8d7e51ac9a22eebee78d06dc2787a662633f1894f6fca4bff99b72c7acb",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.6598,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_03",
+   "name": "雙雙",
+   "region": "蘭州",
+   "level": 3,
+   "filename": "03_雙雙.png",
+   "path": "monsters/03_雙雙.png",
+   "size": [
+    1312,
+    1199
+   ],
+   "mode": "RGBA",
+   "bytes": 1136712,
+   "sha256": "ebe3195b123869da05d4647a289a19c9775cadc1d48f4f7612f3147c4a862844",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.6805,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_04",
+   "name": "大蝸牛",
+   "region": "蘭州",
+   "level": 4,
+   "filename": "04_大蝸牛.png",
+   "path": "monsters/04_大蝸牛.png",
+   "size": [
+    1536,
+    1024
+   ],
+   "mode": "RGBA",
+   "bytes": 2676341,
+   "sha256": "40f753d07ab07a55ea7468dcced71c27a0e2c38f2e2c49fa6f87bb5d61122b9a",
+   "alpha_extrema": [
+    0,
+    254
+   ],
+   "fully_transparent_fraction": 0.4439,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_05",
+   "name": "大呆呆",
+   "region": "蘭州",
+   "level": 5,
+   "filename": "05_大呆呆.png",
+   "path": "monsters/05_大呆呆.png",
+   "size": [
+    1312,
+    1199
+   ],
+   "mode": "RGBA",
+   "bytes": 1619195,
+   "sha256": "344a51dcdec8ce4e5b4cad66b3d7bf7290c7859122311f133d25c2edc32d6a1e",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.5943,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_06",
+   "name": "乾屍",
+   "region": "鳴沙山",
+   "level": 6,
+   "filename": "06_乾屍.png",
+   "path": "monsters/06_乾屍.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1011469,
+   "sha256": "e65baa8455767f10531f607c1c0d8cbb1b797636b8cd4e54b8ccfc23bd6f17e6",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.783,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_07",
+   "name": "巨雙",
+   "region": "鳴沙山",
+   "level": 7,
+   "filename": "07_巨雙.png",
+   "path": "monsters/07_巨雙.png",
+   "size": [
+    1312,
+    1199
+   ],
+   "mode": "RGBA",
+   "bytes": 1826437,
+   "sha256": "686f54f55724ba3d862bf70c6a9c3e0a0533735db8c921b08a71a393bcf565c3",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.5319,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_08",
+   "name": "千年乾屍",
+   "region": "鳴沙山",
+   "level": 8,
+   "filename": "08_千年乾屍.png",
+   "path": "monsters/08_千年乾屍.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1348440,
+   "sha256": "a270b364985b9ef64dad1a52c3f4ab544939f34bd363d049ac630710561979c3",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.7016,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_09",
+   "name": "巨型蝸牛",
+   "region": "鳴沙山",
+   "level": 9,
+   "filename": "09_巨型蝸牛.png",
+   "path": "monsters/09_巨型蝸牛.png",
+   "size": [
+    1312,
+    1199
+   ],
+   "mode": "RGBA",
+   "bytes": 1737050,
+   "sha256": "4715dccd3c4b673eb7bb11b3e4be0f813b2f6b8c0416ec83772c184142fc653e",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.5947,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_10",
+   "name": "萬年乾屍",
+   "region": "鳴沙山",
+   "level": 10,
+   "filename": "10_萬年乾屍.png",
+   "path": "monsters/10_萬年乾屍.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1574623,
+   "sha256": "87932b8809dfc38b4a61e213c9b89d8dcdd522642a0275d40fcbd5e9aa15aa69",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.6424,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_11",
+   "name": "搗蛋鬼",
+   "region": "月牙泉",
+   "level": 8,
+   "filename": "11_搗蛋鬼.png",
+   "path": "monsters/11_搗蛋鬼.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 737146,
+   "sha256": "835976f7bfb99e641e3bbb2f88b84c1f3e095579f01f626573c4fa724a07c230",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.8274,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_12",
+   "name": "投石搗蛋鬼",
+   "region": "月牙泉",
+   "level": 10,
+   "filename": "12_投石搗蛋鬼.png",
+   "path": "monsters/12_投石搗蛋鬼.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1043655,
+   "sha256": "de6ea61ee0e109afb42a49e0b3acafe86a1a7acd530307a485d8f6e23a068b12",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.7404,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_13",
+   "name": "沙石魔",
+   "region": "月牙泉",
+   "level": 11,
+   "filename": "13_沙石魔.png",
+   "path": "monsters/13_沙石魔.png",
+   "size": [
+    1184,
+    1328
+   ],
+   "mode": "RGBA",
+   "bytes": 2392235,
+   "sha256": "0a02b87f56260868575ff635b996b571e6dca866c3e01b83a3d87c971fd25b76",
+   "alpha_extrema": [
+    0,
+    254
+   ],
+   "fully_transparent_fraction": 0.5582,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_14",
+   "name": "大搗蛋鬼",
+   "region": "月牙泉",
+   "level": 12,
+   "filename": "14_大搗蛋鬼.png",
+   "path": "monsters/14_大搗蛋鬼.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1329616,
+   "sha256": "7e1373f58de6cf3818c6e2fde935f7a9cec78a9c08405877d9e46ab944cdeb73",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.6632,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_15",
+   "name": "突變斧手",
+   "region": "塔爾寺",
+   "level": 11,
+   "filename": "15_突變斧手.png",
+   "path": "monsters/15_突變斧手.png",
+   "size": [
+    1312,
+    1199
+   ],
+   "mode": "RGBA",
+   "bytes": 1547743,
+   "sha256": "bd51c605b454a848f0814f3737caa575d3da2e21eb7e303771351af45ebaa2f3",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.6089,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_16",
+   "name": "波羅星",
+   "region": "塔爾寺",
+   "level": 12,
+   "filename": "16_波羅星.png",
+   "path": "monsters/16_波羅星.png",
+   "size": [
+    1024,
+    1536
+   ],
+   "mode": "RGBA",
+   "bytes": 1986092,
+   "sha256": "734e2c20798f59980284aafc040ea63ccb53e2682c1d55a0d748a86bc6a8fc59",
+   "alpha_extrema": [
+    0,
+    254
+   ],
+   "fully_transparent_fraction": 0.7022,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_17",
+   "name": "突變刀客",
+   "region": "塔爾寺",
+   "level": 13,
+   "filename": "17_突變刀客.png",
+   "path": "monsters/17_突變刀客.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1221001,
+   "sha256": "0f0dc9ff4a6170777b16bb982cf179a50e432516d33ff41fa17c85bbd2c09edf",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.7065,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_18",
+   "name": "哲羅星",
+   "region": "塔爾寺",
+   "level": 14,
+   "filename": "18_哲羅星.png",
+   "path": "monsters/18_哲羅星.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 864718,
+   "sha256": "eac5def6736e026aaf281af29bd6c528181b5d370e3bd91d31023a5d135bef9a",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.7944,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_19",
+   "name": "突變槍兵",
+   "region": "塔爾寺",
+   "level": 15,
+   "filename": "19_突變槍兵.png",
+   "path": "monsters/19_突變槍兵.png",
+   "size": [
+    1536,
+    1024
+   ],
+   "mode": "RGBA",
+   "bytes": 1914043,
+   "sha256": "56066ea651527b5ba9e7a6fd809b93ede29d68c3a7b0a7946639fec23b201f78",
+   "alpha_extrema": [
+    0,
+    254
+   ],
+   "fully_transparent_fraction": 0.7293,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_20",
+   "name": "綠石魔",
+   "region": "華清池",
+   "level": 16,
+   "filename": "20_綠石魔.png",
+   "path": "monsters/20_綠石魔.png",
+   "size": [
+    1312,
+    1199
+   ],
+   "mode": "RGBA",
+   "bytes": 1995693,
+   "sha256": "117149d0d952b089aa41da53f1a31c0e3a6bd764e09e2e7430bda6225fdb28a3",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.5221,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_21",
+   "name": "黃虎",
+   "region": "華清池",
+   "level": 18,
+   "filename": "21_黃虎.png",
+   "path": "monsters/21_黃虎.png",
+   "size": [
+    1536,
+    1024
+   ],
+   "mode": "RGBA",
+   "bytes": 2237772,
+   "sha256": "d1b49dfee4a634e2d3e632a15fd5f825db6849cebad0c8fdaea7e0fe4e49e1af",
+   "alpha_extrema": [
+    0,
+    254
+   ],
+   "fully_transparent_fraction": 0.6329,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_22",
+   "name": "書仙豬",
+   "region": "華清池",
+   "level": 19,
+   "filename": "22_書仙豬.png",
+   "path": "monsters/22_書仙豬.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1286877,
+   "sha256": "14749d9ba122588cfa09012310a43018d5b745b450b6eb1368f21e96304372c7",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.6603,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_23",
+   "name": "燭龍",
+   "region": "華清池",
+   "level": 20,
+   "filename": "23_燭龍.png",
+   "path": "monsters/23_燭龍.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1620175,
+   "sha256": "32c78bd01974bfa45f7fd614b6c2df0f9b77a8a6231a761f0bae3cb5ffd96a1a",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.6154,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_24",
+   "name": "畫魂豬",
+   "region": "華清池",
+   "level": 22,
+   "filename": "24_畫魂豬.png",
+   "path": "monsters/24_畫魂豬.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1551572,
+   "sha256": "66f7fa51bfb880376ed524d2fe292f6e9c4dda52b50f20d5156a0b61fada44eb",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.6107,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_25",
+   "name": "羅羅",
+   "region": "鄭州",
+   "level": 22,
+   "filename": "25_羅羅.png",
+   "path": "monsters/25_羅羅.png",
+   "size": [
+    1312,
+    1199
+   ],
+   "mode": "RGBA",
+   "bytes": 1237164,
+   "sha256": "7c4313592fc27879abe3cfa43d26b52ea0c55b0f11efaef8d72fab3567ec4cc9",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.6738,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_26",
+   "name": "猛猙",
+   "region": "鄭州",
+   "level": 24,
+   "filename": "26_猛猙.png",
+   "path": "monsters/26_猛猙.png",
+   "size": [
+    1536,
+    1024
+   ],
+   "mode": "RGBA",
+   "bytes": 2096322,
+   "sha256": "e407b27f00027047b7623ee254eddcb1511b408582c5c4cd4ea905649c381abb",
+   "alpha_extrema": [
+    0,
+    254
+   ],
+   "fully_transparent_fraction": 0.6628,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_27",
+   "name": "扇神豬",
+   "region": "鄭州",
+   "level": 25,
+   "filename": "27_扇神豬.png",
+   "path": "monsters/27_扇神豬.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1838873,
+   "sha256": "94c0038b199245482f79efa06e0b9ed682b72f39cdfd972fa60a9afc50d2c3fa",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.5479,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_28",
+   "name": "女醜",
+   "region": "鄭州",
+   "level": 26,
+   "filename": "28_女醜.png",
+   "path": "monsters/28_女醜.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1326717,
+   "sha256": "f1078985213ec821838190b17a52726fb74a542d1e654867f74c0bfbc59dde03",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.6709,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_29",
+   "name": "旱魃",
+   "region": "鄭州",
+   "level": 28,
+   "filename": "29_旱魃.png",
+   "path": "monsters/29_旱魃.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1781901,
+   "sha256": "f53b6f54561253a4299f6db201aab052b820c469365070d4d4dd905fe029b7f8",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.5712,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_30",
+   "name": "矮人槍兵",
+   "region": "龍門石窟",
+   "level": 37,
+   "filename": "30_矮人槍兵.png",
+   "path": "monsters/30_矮人槍兵.png",
+   "size": [
+    1312,
+    1199
+   ],
+   "mode": "RGBA",
+   "bytes": 763847,
+   "sha256": "91d44092183269729519024254970a3700020700151d55217dbae3797c8dcd13",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.8046,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_31",
+   "name": "矮人投石兵",
+   "region": "龍門石窟",
+   "level": 39,
+   "filename": "31_矮人投石兵.png",
+   "path": "monsters/31_矮人投石兵.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1416677,
+   "sha256": "3a6384b101c050d13e69a1730cf30fa3a787e41b73ceefe9bccb477124b4320b",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.654,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_32",
+   "name": "長臂巨人",
+   "region": "龍門石窟",
+   "level": 40,
+   "filename": "32_長臂巨人.png",
+   "path": "monsters/32_長臂巨人.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1047979,
+   "sha256": "5f37facbc75d50e5fccec51bb4ec335712ff88a939402a36a38f58aa65d39b4f",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.7388,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_33",
+   "name": "矮人校尉",
+   "region": "龍門石窟",
+   "level": 41,
+   "filename": "33_矮人校尉.png",
+   "path": "monsters/33_矮人校尉.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1132604,
+   "sha256": "e9e9bd3b1a3f6a6b58c37706b439a83b29b5eba2a0b1eb8bc4ff5dfd075cc430",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.7458,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_34",
+   "name": "吸血巨人",
+   "region": "龍門石窟",
+   "level": 42,
+   "filename": "34_吸血巨人.png",
+   "path": "monsters/34_吸血巨人.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1487911,
+   "sha256": "ddabcf7d929d15647ce1a46f8aa00aa0d90b723d5476a23519671c8779ff29d6",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.6277,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_35",
+   "name": "矮人將軍",
+   "region": "龍門石窟",
+   "level": 42,
+   "filename": "35_矮人將軍.png",
+   "path": "monsters/35_矮人將軍.png",
+   "size": [
+    1254,
+    1254
+   ],
+   "mode": "RGBA",
+   "bytes": 1364426,
+   "sha256": "9737260fa350abeeca5982ba77b8e8587ef60a9887c85dfefffbcccd6e9ff442",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.6706,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_36",
+   "name": "亂軍",
+   "region": "玉門關",
+   "level": 6,
+   "filename": "36_亂軍.png",
+   "path": "monsters/36_亂軍.png",
+   "size": [
+    1254,
+    1254
+   ],
+   "mode": "RGBA",
+   "bytes": 818722,
+   "sha256": "d7a00ff91c4e534aae25116e9c26c267769657c684b674450f9af5bdbe0e1950",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.8138,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_37",
+   "name": "亂軍軍官",
+   "region": "玉門關",
+   "level": 7,
+   "filename": "37_亂軍軍官.png",
+   "path": "monsters/37_亂軍軍官.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1116680,
+   "sha256": "63612e1495dd47fea9498711c4b77f96ce5218e73c89b64a85e064c34cc67e47",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.7214,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_38",
+   "name": "毒蜘蛛",
+   "region": "玉門關",
+   "level": 9,
+   "filename": "38_毒蜘蛛.png",
+   "path": "monsters/38_毒蜘蛛.png",
+   "size": [
+    1536,
+    1024
+   ],
+   "mode": "RGBA",
+   "bytes": 1666975,
+   "sha256": "067ff9cdb25a6fc0029d2de3a36cdd9643dfa355fdba90c9d89a5aa4e6519815",
+   "alpha_extrema": [
+    0,
+    254
+   ],
+   "fully_transparent_fraction": 0.7666,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_39",
+   "name": "鬼姑神",
+   "region": "玉門關",
+   "level": 10,
+   "filename": "39_鬼姑神.png",
+   "path": "monsters/39_鬼姑神.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1345257,
+   "sha256": "fb7dfca4e620175722551d5ba0897df0ef45545a624f3966bfdf655982705183",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.6759,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_40",
+   "name": "邪刀",
+   "region": "敦煌",
+   "level": 80,
+   "filename": "40_邪刀.png",
+   "path": "monsters/40_邪刀.png",
+   "size": [
+    1254,
+    1254
+   ],
+   "mode": "RGBA",
+   "bytes": 1423441,
+   "sha256": "1c92a00df4b501111896756ace59dfc46622a80d672d90eb41873c04b420e9fa",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.6438,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_41",
+   "name": "黑雙",
+   "region": "敦煌",
+   "level": 81,
+   "filename": "41_黑雙.png",
+   "path": "monsters/41_黑雙.png",
+   "size": [
+    1254,
+    1254
+   ],
+   "mode": "RGBA",
+   "bytes": 973281,
+   "sha256": "8a6cc53e375cec501a9547a06c668dcca492f0747164d6fafd67db361581d95b",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.7474,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_42",
+   "name": "邪眼蝸牛",
+   "region": "敦煌",
+   "level": 82,
+   "filename": "42_邪眼蝸牛.png",
+   "path": "monsters/42_邪眼蝸牛.png",
+   "size": [
+    1254,
+    1254
+   ],
+   "mode": "RGBA",
+   "bytes": 1352323,
+   "sha256": "6e8f3d60e28b09a7c952694d265f1d96b6eb6bb34871133a3677f58abbfed43c",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.6718,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_43",
+   "name": "暗毒蠍",
+   "region": "敦煌",
+   "level": 83,
+   "filename": "43_暗毒蠍.png",
+   "path": "monsters/43_暗毒蠍.png",
+   "size": [
+    1312,
+    1199
+   ],
+   "mode": "RGBA",
+   "bytes": 1372215,
+   "sha256": "cf79f198d71ade88d7d7d5627e85b6971eb39aab9f61371269a3687f5d8a47ba",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.6654,
+   "status": "complete"
+  },
+  {
+   "category": "monsters",
+   "id": "mon_44",
+   "name": "獄牛",
+   "region": "敦煌",
+   "level": 84,
+   "filename": "44_獄牛.png",
+   "path": "monsters/44_獄牛.png",
+   "size": [
+    1312,
+    1199
+   ],
+   "mode": "RGBA",
+   "bytes": 1545829,
+   "sha256": "6f0d9d8e2bf668802f67e17de4a7894d6dc801b7bfdda89e0a441261388832aa",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.6174,
+   "status": "complete"
+  },
+  {
+   "category": "npcs",
+   "id": "npc_01",
+   "name": "老鐵匠",
+   "city": "蘭州",
+   "shop": "鐵匠鋪",
+   "filename": "01_老鐵匠（鐵匠鋪）.png",
+   "path": "npcs/01_老鐵匠（鐵匠鋪）.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1556963,
+   "sha256": "a76d68de27481b4da6ffa07188b392885833c8529afb92e42f6b5f2dc969bb55",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.5654,
+   "status": "complete"
+  },
+  {
+   "category": "npcs",
+   "id": "npc_02",
+   "name": "戴震",
+   "city": "蘭州",
+   "shop": "文溯閣",
+   "filename": "02_戴震（文溯閣）.png",
+   "path": "npcs/02_戴震（文溯閣）.png",
+   "size": [
+    1024,
+    1536
+   ],
+   "mode": "RGBA",
+   "bytes": 1707159,
+   "sha256": "56b21dbf30bcc965e7825a112b2315673f824e3161dc63e2b5588a4e298972bb",
+   "alpha_extrema": [
+    0,
+    254
+   ],
+   "fully_transparent_fraction": 0.712,
+   "status": "complete"
+  },
+  {
+   "category": "npcs",
+   "id": "npc_03",
+   "name": "袁裁縫",
+   "city": "蘭州",
+   "shop": "成衣鋪",
+   "filename": "03_袁裁縫（成衣鋪）.png",
+   "path": "npcs/03_袁裁縫（成衣鋪）.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 858164,
+   "sha256": "0de34f413cd69e8ecc4eeab8e5fb2e2d62a5172d95ecb4ba618bfb30768cbde3",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.7858,
+   "status": "complete"
+  },
+  {
+   "category": "npcs",
+   "id": "npc_04",
+   "name": "林秀菊",
+   "city": "蘭州",
+   "shop": "謙和誠",
+   "filename": "04_林秀菊（謙和誠）.png",
+   "path": "npcs/04_林秀菊（謙和誠）.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1050303,
+   "sha256": "a563149f770267f40fe0529131297d3203bacc3df4c933c004d89d4a964a4732",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.7394,
+   "status": "complete"
+  },
+  {
+   "category": "npcs",
+   "id": "npc_05",
+   "name": "許善人",
+   "city": "蘭州",
+   "shop": "佛慈堂",
+   "filename": "05_許善人（佛慈堂）.png",
+   "path": "npcs/05_許善人（佛慈堂）.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1109631,
+   "sha256": "29b3c497d8ab058d0a4f5d1cdc96a800529346039da4815b5affc7c1017e2ba0",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.7151,
+   "status": "complete"
+  },
+  {
+   "category": "npcs",
+   "id": "npc_06",
+   "name": "秀珠",
+   "city": "洛陽",
+   "shop": "蔚泰厚票號",
+   "filename": "06_秀珠（蔚泰厚票號）.png",
+   "path": "npcs/06_秀珠（蔚泰厚票號）.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1026014,
+   "sha256": "12ef6038cbdb7b5352286c75e5e40084efbf7460fa4a93af30856ba85a298c30",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.753,
+   "status": "complete"
+  },
+  {
+   "category": "npcs",
+   "id": "npc_07",
+   "name": "宇文化及",
+   "city": "洛陽",
+   "shop": "觀文殿",
+   "filename": "07_宇文化及（觀文殿）.png",
+   "path": "npcs/07_宇文化及（觀文殿）.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1061066,
+   "sha256": "81e1e6cc2c4cbf3e2aa579c4da068cf749b012511dc5fda388d8719a004a8e01",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.7418,
+   "status": "complete"
+  },
+  {
+   "category": "npcs",
+   "id": "npc_08",
+   "name": "任務指導員",
+   "city": "洛陽",
+   "filename": "08_任務指導員.png",
+   "path": "npcs/08_任務指導員.png",
+   "size": [
+    1086,
+    1448
+   ],
+   "mode": "RGBA",
+   "bytes": 1439348,
+   "sha256": "17418cfdf9a892a24fdc8b8a6714644f49fb3b929656feb8031867e42442cec2",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.6426,
+   "status": "complete"
+  },
+  {
+   "category": "npcs",
+   "id": "npc_09",
+   "name": "鐵力士",
+   "city": "洛陽",
+   "shop": "無雙堂",
+   "filename": "09_鐵力士（無雙堂）.png",
+   "path": "npcs/09_鐵力士（無雙堂）.png",
+   "size": [
+    1073,
+    1465
+   ],
+   "mode": "RGBA",
+   "bytes": 1173732,
+   "sha256": "db4513f5fc5b6fd5c6bccdeea268bdc238fe533d1b224d18689bb396121efae4",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.669,
+   "status": "complete"
+  },
+  {
+   "category": "npcs",
+   "id": "npc_10",
+   "name": "追命",
+   "city": "洛陽",
+   "shop": "刑部",
+   "filename": "10_追命（刑部）.png",
+   "path": "npcs/10_追命（刑部）.png",
+   "size": [
+    1024,
+    1536
+   ],
+   "mode": "RGBA",
+   "bytes": 1941038,
+   "sha256": "14836ac8d53f5074186be8ee2fb901aebd06ae16a3b3dc04662ea699e333bffc",
+   "alpha_extrema": [
+    0,
+    254
+   ],
+   "fully_transparent_fraction": 0.669,
+   "status": "complete"
+  },
+  {
+   "category": "npcs",
+   "id": "npc_11",
+   "name": "洛陽府衙役",
+   "city": "洛陽",
+   "shop": "懸賞",
+   "filename": "11_洛陽府衙役（懸賞）.png",
+   "path": "npcs/11_洛陽府衙役（懸賞）.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1011225,
+   "sha256": "67b3726b1d2141c784e08da5db4bd967ac8598ab840fd22a649c69665e570021",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.7637,
+   "status": "complete"
+  },
+  {
+   "category": "npcs",
+   "id": "npc_12",
+   "name": "趙虎",
+   "city": "洛陽",
+   "shop": "洛陽演武使",
+   "filename": "12_趙虎（洛陽演武使）.png",
+   "path": "npcs/12_趙虎（洛陽演武使）.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1261241,
+   "sha256": "8af71b31ad667b96bce26e99d1ff4bcbd6a786eca3c0c09400af897fa26a00de",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.6877,
+   "status": "complete"
+  },
+  {
+   "category": "npcs",
+   "id": "npc_13",
+   "name": "天機老者",
+   "city": "洛陽",
+   "shop": "天機",
+   "filename": "13_天機老者（天機）.png",
+   "path": "npcs/13_天機老者（天機）.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1348859,
+   "sha256": "9d968cfc755f4f008fbac39727d9ecdc3fbe60f830c14bc6a6f43a0d3e45a74f",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.6701,
+   "status": "complete"
+  },
+  {
+   "category": "npcs",
+   "id": "npc_14",
+   "name": "尤天意",
+   "city": "洛陽",
+   "shop": "天衣樓",
+   "filename": "14_尤天意（天衣樓）.png",
+   "path": "npcs/14_尤天意（天衣樓）.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1204803,
+   "sha256": "6ebc5a4760b7f8403af6a03d31b8093df3c09aa93d0ae6210358862745a952b2",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.695,
+   "status": "complete"
+  },
+  {
+   "category": "npcs",
+   "id": "npc_15",
+   "name": "尤天姿",
+   "city": "洛陽",
+   "shop": "天衣樓",
+   "filename": "15_尤天姿（天衣樓）.png",
+   "path": "npcs/15_尤天姿（天衣樓）.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1088655,
+   "sha256": "c87686ac089eea01f8f0037e68402a49af9474274f00360f92a70e24a1457355",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.7365,
+   "status": "complete"
+  },
+  {
+   "category": "npcs",
+   "id": "npc_16",
+   "name": "和坤",
+   "city": "洛陽",
+   "shop": "城務總管",
+   "filename": "16_和坤（城務總管）.png",
+   "path": "npcs/16_和坤（城務總管）.png",
+   "size": [
+    1024,
+    1536
+   ],
+   "mode": "RGBA",
+   "bytes": 2009348,
+   "sha256": "9d0b4be5ed55944a6691042d66b2fa67e636644f07a430d2a203dc4220087edc",
+   "alpha_extrema": [
+    0,
+    254
+   ],
+   "fully_transparent_fraction": 0.6581,
+   "status": "complete"
+  },
+  {
+   "category": "npcs",
+   "id": "npc_17",
+   "name": "斯摩兄",
+   "city": "洛陽",
+   "shop": "學者",
+   "filename": "17_斯摩兄（學者）.png",
+   "path": "npcs/17_斯摩兄（學者）.png",
+   "size": [
+    1024,
+    1536
+   ],
+   "mode": "RGBA",
+   "bytes": 1727479,
+   "sha256": "00eaa240ade22e57f8137cf2d5c2ce4d1608a55f0571f1a3ff513a860461e687",
+   "alpha_extrema": [
+    0,
+    254
+   ],
+   "fully_transparent_fraction": 0.7378,
+   "status": "complete"
+  },
+  {
+   "category": "npcs",
+   "id": "npc_18",
+   "name": "平一指",
+   "city": "洛陽",
+   "shop": "六仙庵",
+   "filename": "18_平一指（六仙庵）.png",
+   "path": "npcs/18_平一指（六仙庵）.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 884617,
+   "sha256": "7da11ed53faa83e9d8b2e936a2160358defcb89547797a02d0d024d1b424b57b",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.7873,
+   "status": "complete"
+  },
+  {
+   "category": "npcs",
+   "id": "npc_19",
+   "name": "郭大路",
+   "city": "開封",
+   "shop": "城務總管",
+   "filename": "19_郭大路（城務總管）.png",
+   "path": "npcs/19_郭大路（城務總管）.png",
+   "size": [
+    1024,
+    1536
+   ],
+   "mode": "RGBA",
+   "bytes": 1935569,
+   "sha256": "4d51963ccec8bcf9445d103bc85ebcb066d1224b9fbe0aedcebca710731addb4",
+   "alpha_extrema": [
+    0,
+    254
+   ],
+   "fully_transparent_fraction": 0.6699,
+   "status": "complete"
+  },
+  {
+   "category": "npcs",
+   "id": "npc_20",
+   "name": "藥材商",
+   "city": "開封",
+   "shop": "藥舖",
+   "filename": "20_藥材商（藥舖）.png",
+   "path": "npcs/20_藥材商（藥舖）.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 1025098,
+   "sha256": "022502f56d80c34c6b3b116376db9d46638882ae80f9ba9c54084cb96b0e0ce8",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.7335,
+   "status": "complete"
+  },
+  {
+   "category": "npcs",
+   "id": "npc_21",
+   "name": "兵器商",
+   "city": "開封",
+   "shop": "兵器舖",
+   "filename": "21_兵器商（兵器舖）.png",
+   "path": "npcs/21_兵器商（兵器舖）.png",
+   "size": [
+    1199,
+    1312
+   ],
+   "mode": "RGBA",
+   "bytes": 890586,
+   "sha256": "ebf5ac1027c087bef0bf0e251ab9dbd51d054f9d6d00d8a41793585ddd61badf",
+   "alpha_extrema": [
+    0,
+    255
+   ],
+   "fully_transparent_fraction": 0.7555,
+   "status": "complete"
+  },
+  {
+   "category": "npcs",
+   "id": "npc_22",
+   "name": "開封衙役",
+   "city": "開封",
+   "shop": "守門",
+   "filename": "22_開封衙役（守門）.png",
+   "path": "npcs/22_開封衙役（守門）.png",
+   "size": [
+    1024,
+    1536
+   ],
+   "mode": "RGBA",
+   "bytes": 1971274,
+   "sha256": "004fbc666b5f0f850918ba7af60f6aaa9262cb9da67f89537c59c93f3311e714",
+   "alpha_extrema": [
+    0,
+    254
+   ],
+   "fully_transparent_fraction": 0.6489,
+   "status": "complete"
+  },
+  {
+   "category": "backgrounds",
+   "id": "bg_01",
+   "name": "蘭州",
+   "filename": "01_蘭州.png",
+   "path": "backgrounds/01_蘭州.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 4003621,
+   "sha256": "353fe936d963f0dc04669c0acc8695d127ee3f7a35a362d0e532909e98549b97",
+   "status": "complete"
+  },
+  {
+   "category": "backgrounds",
+   "id": "bg_02",
+   "name": "鳴沙山",
+   "filename": "02_鳴沙山.png",
+   "path": "backgrounds/02_鳴沙山.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 3035252,
+   "sha256": "04a2d9b304cbd632a9b73b4933997f4eff3ae533d9c375c1d24bd2333e440406",
+   "status": "complete"
+  },
+  {
+   "category": "backgrounds",
+   "id": "bg_03",
+   "name": "月牙泉",
+   "filename": "03_月牙泉.png",
+   "status": "pending_usage_limit",
+   "prompt": "Crescent Spring, a magical crescent-shaped oasis lake of clear jade-turquoise water in the middle of a golden desert. A cluster of traditional Chinese pavilions and a small pagoda on the sandy shore, reed beds, date palms, stone walkways, small wooden bridge over the water, surrounded by rippling sand dunes and a few ancient desert trees. Soft dawn glow, reflections shimmering."
+  },
+  {
+   "category": "backgrounds",
+   "id": "bg_04",
+   "name": "塔爾寺",
+   "filename": "04_塔爾寺.png",
+   "path": "backgrounds/04_塔爾寺.png",
+   "size": [
+    1672,
+    941
+   ],
+   "mode": "RGB",
+   "bytes": 3955733,
+   "sha256": "07d56fb70bfc6a08f16ac67d9b89ccd2be86d831968493839724d1491e038bf7",
+   "status": "complete"
+  },
+  {
+   "category": "backgrounds",
+   "id": "bg_05",
+   "name": "華清池",
+   "filename": "05_華清池.png",
+   "status": "pending_usage_limit",
+   "prompt": "Huaqing Palace hot springs, a lavish Tang-dynasty imperial palace garden. Elegant pavilions with vermilion columns and green and blue glazed roofs beside steaming jade-green thermal pools, white marble terraces, curved stone bridges, carved balustrades, flowering plum and willow trees, scattered lotus leaves, soft mist drifting over the water, misty mountains in the far background. Serene luminous atmosphere."
+  },
+  {
+   "category": "backgrounds",
+   "id": "bg_06",
+   "name": "北京",
+   "filename": "06_北京.png",
+   "status": "pending_usage_limit",
+   "prompt": "Beijing, the grand northern imperial capital of ancient China. Massive crenellated grey brick city walls with towering vermilion gatehouses and golden glazed roofs, broad stone-paved avenues, majestic palace compounds with yellow-tiled roofs, courtyard mansions, bell towers, snow-dusted pine trees and red lanterns. Clear cold golden winter sunlight, grand and orderly."
+  },
+  {
+   "category": "backgrounds",
+   "id": "bg_07",
+   "name": "洛陽",
+   "filename": "07_洛陽.png",
+   "status": "pending_usage_limit",
+   "prompt": "Luoyang, the ancient eastern capital in golden autumn. Wide paved stone avenues crossing a prosperous city of grand walled mansions, ornate red-pillared pavilions and tall pagodas with grey-blue and gold tiled roofs, an imposing government hall with red lanterns, peony and chrysanthemum gardens, brilliant red maple and golden ginkgo trees lining the streets, city walls in the distance. Warm nostalgic autumn light."
+  },
+  {
+   "category": "backgrounds",
+   "id": "bg_08",
+   "name": "開封",
+   "filename": "08_開封.png",
+   "status": "pending_usage_limit",
+   "prompt": "Kaifeng, the lively Song-dynasty capital city at dusk. Stone-paved streets and a central paved square lined with vivid traditional shop facades: an apothecary with green-glazed roof and hanging herb signs, a weapon shop with red lanterns and an orange tiled roof, a grand red-gold city office gate, tea houses and inns, tall gate tower, strings of glowing warm lanterns, willow trees and a canal. Bustling yet empty of people, warm amber lamplight."
+  },
+  {
+   "category": "backgrounds",
+   "id": "bg_09",
+   "name": "鄭州",
+   "filename": "09_鄭州.png",
+   "status": "pending_usage_limit",
+   "prompt": "Zhengzhou, a rugged wilderness hunting ground at dawn. A winding blue-green river with reed-covered banks across the north, dense dark pine forest to the west and east, grassy slopes to the south, winding pale dirt tracks connecting hidden clearings. A small hunter camp with canvas tents and a wooden watchtower, rustic houses, and an old weathered grey-brick pagoda on a grassy hill. Cool morning mist, moss green and earthy brown palette, atmospheric."
+  },
+  {
+   "category": "backgrounds",
+   "id": "bg_10",
+   "name": "長安",
+   "filename": "10_長安.png",
+   "status": "pending_usage_limit",
+   "prompt": "Chang'an, the magnificent Tang-dynasty imperial capital at its golden age. A very broad axial stone avenue leading toward a colossal walled palace gate with multi-tiered towers and golden roofs, flanked by symmetrical residential wards of courtyard houses and ornate pagodas, willow-lined canals, bronze incense burners, red lanterns and banners, the city spreading to distant mountains. Radiant golden hour light, prosperous and majestic."
+  },
+  {
+   "category": "backgrounds",
+   "id": "bg_11",
+   "name": "龍門石窟",
+   "filename": "11_龍門石窟.png",
+   "status": "pending_usage_limit",
+   "prompt": "Longmen Grottoes, a sacred valley of steep pale limestone cliffs carved with thousands of Buddhist cave niches and monumental stone Buddha statues and towering guardian figures. Winding stone stairways and wooden walkways cling to the cliff face, traditional temple pavilions with dark tiled roofs sit at the base, a clear jade-green river curves through the gorge, wispy mist between crags and red maples growing from rock crevices. Soft silver morning light, awe-inspiring."
+  },
+  {
+   "category": "backgrounds",
+   "id": "bg_12",
+   "name": "敦煌",
+   "filename": "12_敦煌.png",
+   "status": "pending_usage_limit",
+   "prompt": "Dunhuang, a vibrant desert oasis frontier city on the Silk Road. Sun-baked mud-brick and rammed-earth city walls with watchtowers, sand-coloured courtyard houses and domed pavilions, a busy bazaar plaza with patterned silk carpets and lanterns, date palms and poplar trees, water channels running through the oasis, camel caravan tracks leading out to enormous golden dunes and painted cliff caves in the distance. Rich warm sunset, exotic frontier atmosphere."
+  },
+  {
+   "category": "backgrounds",
+   "id": "bg_13",
+   "name": "玉門關",
+   "filename": "13_玉門關.png",
+   "status": "pending_usage_limit",
+   "prompt": "Yumen Pass, a lonely ancient frontier fortress in the vast Gobi desert. A weathered rammed-earth and grey-brick pass gate with a crumbling beacon tower and tattered banners, ruined walls half buried in drifting sand, a dusty caravan trail winding through arid gravel flats dotted with dry shrubs and dead trees, jagged distant snow-capped mountains under a vast pale sky. Wind-swept desolate atmosphere, muted ochre and slate tones."
+  }
+ ]
+}
